@@ -108,7 +108,7 @@ Play one court card alone for its power, then discard it. Sigils can't be blocke
 - An Expert AI opponent uses parameters tuned by self-play simulation for v1.3. The simulator is not in this repo; retuning after a rules change needs a new one.
 
 ## Releasing an update
-- Home Screen web app with a service worker: **every release must change `CACHE_NAME` in `sw.js`**, or phones keep loading the old cached copy (the card-image update used `arcana-v13b`).
+- Home Screen web app with a service worker: **every release must change `CACHE_NAME` in `sw.js`**, or phones keep loading the old cached copy (the v1.3 app release used `arcana-v13c`).
 - When the saved-game shape changes, bump `SAVE_KEY` (`arcana_state_v13`) and the tutorial key (`arcana_tutorial_seen_v13`). Older saved games won't carry over.
 - Keep the rules drawer and tutorial in step with the rules above.
 

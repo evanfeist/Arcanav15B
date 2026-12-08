@@ -1,6 +1,6 @@
 // sw.js — Arcana full-offline service worker
 // Bump this when you change code or art to force an update:
-const CACHE_NAME = 'arcana-v13b';
+const CACHE_NAME = 'arcana-v13c';
 
 // ---- App shell (kept small)
 const STATIC_ASSETS = [

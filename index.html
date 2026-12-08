@@ -8,7 +8,7 @@
   <!-- Theme & description -->
   <meta name="theme-color" content="#0b0f16" />
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="description" content="Every suit has power, every play has risk — can you reach 60 first?">
+  <meta name="description" content="Every suit has power, every play has risk — can you reach 80 first?">
   <link rel="canonical" href="https://evanfeist.github.io/Arcanav15B/">
 
   <!-- iOS / PWA polish -->
@@ -36,7 +36,7 @@
 
   <!-- Open Graph -->
   <meta property="og:title" content="Arcana: Fortune Favors the Clever">
-  <meta property="og:description" content="Every suit has power, every play has risk — can you reach 60 first?">
+  <meta property="og:description" content="Every suit has power, every play has risk — can you reach 80 first?">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://evanfeist.github.io/Arcanav15B/">
   <meta property="og:site_name" content="Arcana">
@@ -45,7 +45,7 @@
   <!-- Twitter (optional but nice) -->
 
   <meta name="twitter:title" content="Arcana: Fortune Favors the Clever">
-  <meta name="twitter:description" content="Every suit has power, every play has risk — can you reach 60 first?">
+  <meta name="twitter:description" content="Every suit has power, every play has risk — can you reach 80 first?">
   
   <style>
     :root{
@@ -318,6 +318,18 @@
   60%  { transform: translateY(-12px) scale(1.03); opacity: 1 }
   100% { transform: translateY(-18px) scale(0.96); opacity: 0 }
 }
+.table-row{display:flex;flex-wrap:wrap;gap:8px;padding:6px 4px;min-height:24px}
+.table-row .empty{font-size:12px;color:var(--sub);padding:4px}
+.tc{display:flex;align-items:flex-end;gap:2px;padding:5px 6px 18px 6px;border:1px solid var(--border);border-radius:10px;position:relative;background:#0e1622}
+.tc .card{width:44px}
+.tc .card .rank{font-size:10px}
+.tc .val{position:absolute;left:6px;bottom:2px;font-size:11px;color:var(--sub)}
+.tc.target{cursor:pointer;border-color:var(--sel)}
+.draw-row{display:flex;flex-wrap:wrap;gap:10px;padding:6px 4px;align-items:flex-end}
+.draw-slot{display:flex;flex-direction:column;align-items:center;gap:3px}
+.draw-slot .lbl{font-size:11px;color:var(--sub)}
+.draw-slot .card{width:58px}
+.draw-row.live .draw-slot .card{cursor:pointer;outline:2px solid var(--sel);outline-offset:2px}
 .card.anim-play-out {
   animation: playOut .22s ease forwards;
   pointer-events: none;
@@ -390,9 +402,10 @@
           <button type="button" id="btnRules" class="btn-accent" aria-controls="rulesDrawer">📜 Rules</button> 
          <button type="button" id="btnTutorial" class="btn-accent">❔ Tutorial</button>
          <button type="button" id="btnConstruct">🧩 Construct</button>
+         <button type="button" id="btnAddOn">➕ Add on</button>
          <button type="button" id="btnAction">🎯 Action (6/7/9)</button>
           <button type="button" id="btnSigil">✨ Sigil (J/Q/K)</button>
-          <button type="button" id="btnDiscard" class="btn-warn">🗑️ Discard (+1)</button>
+          <button type="button" id="btnDiscard" class="btn-warn">♻️ Cycle</button>
         </div>
       </div>
     </div>
@@ -417,6 +430,23 @@
   <button type="button" id="previewPlay" class="btn-ok" style="display:none">Play Construct</button>
 </div>
 <!-- End Construct Preview -->
+
+      <header class="bar">
+        <h3>Draw</h3>
+        <span class="pill" id="drawHint">—</span>
+      </header>
+      <div id="drawRow" class="draw-row" aria-label="Market, discard pile and draw pile"></div>
+
+      <header class="bar">
+        <h3>Your Constructs</h3>
+        <span class="pill" id="youTableTag">tap one to add on</span>
+      </header>
+      <div id="youTable" class="table-row" aria-label="Your Constructs on the table"></div>
+
+      <header class="bar">
+        <h3>Opponent Constructs</h3>
+      </header>
+      <div id="aiTable" class="table-row" aria-label="Opponent Constructs on the table"></div>
 
       <header class="bar">
         <h3>Opponent Hand</h3>
@@ -444,9 +474,10 @@
     <div class="tray">
      <button type="button" id="mbStart" class="btn-ok" aria-label="Start New">▶️ Start</button>
       <button type="button" id="mbConstruct" aria-label="Play Construct">🧩 Construct</button>
+     <button type="button" id="mbAddOn" aria-label="Add on to a Construct">➕ Add on</button>
      <button type="button" id="mbAction" aria-label="Play Action">🎯 Action</button>
     <button type="button" id="mbSigil" aria-label="Play Sigil">✨ Sigil</button>
-    <button type="button" id="mbDiscard" class="btn-warn" aria-label="Discard">🗑️ Discard</button>
+    <button type="button" id="mbDiscard" class="btn-warn" aria-label="Cycle">♻️ Cycle</button>
  <button type="button" id="mbRules" class="btn-accent" aria-label="Rules">📜 Rules</button>
   <button type="button" id="mbTutorial" class="btn-accent" aria-label="Tutorial">❔ Tutorial</button>
     </div>
@@ -458,6 +489,18 @@
     <div class="body"><div id="giveGrid" class="grid"></div></div>
     <div class="panel" style="display:flex;justify-content:flex-end;gap:8px">
      <button type="button" id="giveCancel">Cancel</button>
+    </div>
+  </div>
+
+  <div class="drawer" id="pickDrawer" aria-label="Choose cards" aria-hidden="true">
+    <header class="bar"><h3 id="pickTitle" style="margin:0">Choose</h3></header>
+    <div class="body">
+      <p id="pickHint" style="margin-top:0;color:var(--sub)"></p>
+      <div id="pickGrid" class="grid"></div>
+    </div>
+    <div class="panel" style="display:flex;justify-content:flex-end;gap:8px">
+     <button type="button" id="pickCancel">Cancel</button>
+     <button type="button" id="pickConfirm" class="btn-ok" disabled>Confirm</button>
     </div>
   </div>
 
@@ -485,11 +528,11 @@
     </div>
 
     <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" id="aceYes" class="btn-ok">🛡️ Block (roll d6)</button>
+      <button type="button" id="aceYes" class="btn-ok">🛡️ Block with an Ace</button>
       <button type="button" id="aceNo" class="btn-warn">Let it resolve</button>
     </div>
     <p style="margin:.5rem 0 0 0;font-size:12px;color:var(--sub)">
-      On 7/9: 1–3 fail (action proceeds), 4–6 block + counter +1. On Sigil: discard 2 Aces to auto-block.
+      An Ace blocks a 7, a Swords bonus or a Pentacles bonus. It's discarded when used.
     </p>
   </div>
 </div>
@@ -508,120 +551,47 @@
 
   <div class="drawer" id="rulesDrawer" aria-label="Rules" aria-hidden="true">
     <header class="bar" style="display:flex;align-items:center;justify-content:space-between">
-      <h3 style="margin:0">Rules</h3>
+      <h3 style="margin:0">Rules (v1.3)</h3>
      <button type="button" id="rulesClose" aria-label="Close rules">Close</button>
     </header>
     <div class="body" style="font-size:14px;color:var(--sub)">
       <div style="display:grid;gap:10px">
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">🎯 Goal</h4>
-          <p style="margin:0">Reach <strong>60 points</strong> before your opponent.</p>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">🔄 Turn Flow</h4>
-          <ul style="margin:0 0 0 1rem;padding:0">
-            <li>End of your turn: <strong>draw 1</strong>.</li>
-            <li>If you start a turn with ≤ 1 card: <strong>draw 3</strong> (safety).</li>
-            <li>New game: deal 7 each. P1 starts.</li>
-          </ul>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">🧩 Constructs (score to discard pile)</h4>
-          <div style="display:grid;gap:8px">
-            <div>
-              <strong>Pairs</strong>
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li><strong>Pair</strong> (2 of same rank): <strong>2</strong> pts</li>
-                <li><strong>True Pair</strong> (same rank + same suit): <strong>5</strong> pts</li>
-              </ul>
-            </div>
-
-    
-            <div>
-              <strong>Sets</strong> (3+ of the same rank)
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li>3 cards: <code>2 × rank + 2</code> pts</li>
-                <li>4 cards: if all four suits present → <code>4 × rank</code>, else <code>3 × rank</code></li>
-                <li>5+ cards: <code>3 × rank + 2</code> pts</li>
-                <li><em>Suit bonus</em> applies if all non-Page cards are the same suit (see Suit Bonuses). With Pages, suit bonus only applies if size ≥ 5.</li>
-              </ul>
-            </div>
-            <div>
-              <strong>Runs</strong> (3+ in sequence, same suit)
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li>Score = sum of ranks + <code>+1</code> per card</li>
-                <li>Pages (Jokers) can fill gaps; if any Page is used: <strong>no suit bonus</strong> and <strong>−1 point per Page</strong></li>
-              </ul>
-            </div>
-            <div>
-              <strong>Using Pages (Jokers)</strong> in any non–Page-only construct
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li>For each Page used: discard <strong>one extra</strong> other card (Page cost)</li>
-                <li>
-  For each Page used: total points get <strong>−1</strong>
-  <span style="color:var(--sub);font-size:12px">(shown in activity log &amp; preview)</span>
-</li>
-              </ul>
-            </div>
-            <div>
-              <strong>Page-only plays</strong> (discard these Pages to score)
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li>2 Pages → <strong>4</strong> pts</li>
-                <li>3 Pages → <strong>7</strong> pts and <strong>draw 3</strong></li>
-                <li>4 Pages → <strong>15</strong> pts and <strong>refill hand to 7</strong></li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">♥ ♣ ♦ ♠ Suit Bonuses</h4>
-          <ul style="margin:0 0 0 1rem;padding:0">
-            <li><strong>♥ Hearts</strong>: +3 pts</li>
-            <li><strong>♣ Clubs</strong>: take an extra turn (cap 2 in a row)</li>
-            <li><strong>♦ Diamonds</strong>: roll d6 → steal <strong>1/2/3</strong> points from opponent’s score</li>
-            <li><strong>♠ Spades</strong>: steal up to <strong>2 random cards</strong> from opponent’s hand</li>
-          </ul>
-          <p style="margin:6px 0 0 0;font-size:12px;opacity:.9">Suit bonus applies to Constructs where all non-Page cards share that suit (see Pages notes under Sets/Runs).</p>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">🎭 Actions (6 / 7 / 9)</h4>
-          <ul style="margin:0 0 0 1rem;padding:0">
-            <li><strong>6</strong>: Draw 2</li>
-            <li><strong>7</strong>: Steal 1 random card (Ace can attempt to block)</li>
-            <li><strong>9</strong>: Swap — give 1, take 1 (Ace can attempt to block)
-              <ul style="margin:4px 0 0 1rem;padding:0">
-                <li>If 9 is blocked: your “give” card is discarded</li>
-                <li>If 9 is not blocked: your “give” card goes to the defender</li>
-              </ul>
-            </li>
-          </ul>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">🂱 Aces (Defense & Counter)</h4>
-          <ul style="margin:0 0 0 1rem;padding:0">
-            <li>Against <strong>7/9</strong>: roll d6 → <strong>1–3 fail</strong> (action proceeds), <strong>4–6 block</strong> and you gain <strong>+1</strong> point</li>
-            <li>Against a <strong>Sigil</strong>: discard <strong>2 Aces</strong> to auto-block (Sigil is discarded)</li>
-          </ul>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">👑 Sigils (J / Q / K)</h4>
-          <ul style="margin:0 0 0 1rem;padding:0">
-            <li><strong>Points</strong>: J +1, Q +2, K +3</li>
-            <li><strong>Draw</strong>: J/Q +1, K +2</li>
-            <li>Opponent may auto-block by discarding <strong>2 Aces</strong></li>
-          </ul>
-        </section>
-
-        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px">
-          <h4 style="margin:0 0 6px 0;color:var(--ink)">📦 Discard</h4>
-          <p style="margin:0">Discard any 1 card to gain <strong>+1 point</strong>.</p>
-        </section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🎯 Goal</h4>
+          <p style="margin:0"><strong>Setup:</strong> deal 9 each; each player keeps 7 and discards 2. Turn 3 cards face up: the <strong>market</strong>.</p><p style="margin:6px 0 0 0">First to <strong>80 points</strong> ends the game. If P1 gets there, P2 has one last turn. Highest score wins.</p></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🔄 Your turn</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li>Do one thing: Construct, Add on, Action (6/7/9), Sigil (Knight/Queen/King) or Cycle.</li>
+          <li>Then <strong>draw 2</strong>, one at a time, each from the <strong>market</strong>, the <strong>top discard</strong> or the draw pile. The market refills right away. Hand limit <strong>8</strong>: discard down if over.</li>
+          <li>The 6, 7 and Queen always draw from the draw pile.</li>
+          <li><strong>Cycle:</strong> discard 1–2 cards and draw that many. No points.</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🧩 Constructs</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li>Pair 1 · True Pair (identical cards) 5</li>
+          <li>Set of 3: 7 · Set of 4: 16 · Set of 4 in all four suits: 20 · Set of 5+: 20</li>
+          <li>Run of 3 (one suit): 8 · Run of 4: 13 · Run of 5: 18, +5 per extra card</li>
+          <li>+1 for each Knight, Queen or King in it</li>
+          <li>Ace is low (A-2-3) or high (Q-K-A). Runs don't wrap.</li>
+          <li>Constructs <strong>stay on the table</strong> in front of you.</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">➕ Adding on</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li>As your one thing, add 1–2 cards to one of <strong>your own</strong> Constructs.</li>
+          <li>Score the <strong>difference</strong>: Set of 3 (7) → Set of 4 (16) = +9.</li>
+          <li>Courts +1 and Pages −2 as usual. No suit bonus for adding on. Page-only plays can't be added to.</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🃏 Pages (jokers)</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li>Stand in for any card in a Set or Run of 3+ (gaps or ends). −2 points each, no suit bonus, no Page Pairs.</li>
+          <li>Page-only: 2 Pages 6 · 3 Pages 10 + draw 3 · 4 Pages 20</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">✨ Suit bonuses</h4>
+          <p style="margin:0 0 4px 0">True Pairs and Runs with no Pages trigger their suit:</p>
+          <ul style="margin:0 0 0 1rem;padding:0"><li><strong>Wands ♠</strong>: one more action now (no draw for it)</li>
+          <li><strong>Cups ♥</strong>: +3 points</li>
+          <li><strong>Swords ♦</strong>: steal 1 random card (Ace blocks)</li>
+          <li><strong>Pentacles ♣</strong>: take 2 points (Ace blocks)</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🎭 Actions</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li><strong>6</strong>: draw 3</li>
+          <li><strong>7</strong>: take 1 card of your choice from your opponent's hand, then you draw 1 from the draw pile (Ace blocks; if blocked, no draw)</li>
+          <li><strong>9 Salvage</strong>: take any 1 card from the discard pile</li></ul></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">🂱 Aces</h4>
+          <p style="margin:0">Discard an Ace to block a 7, a Swords bonus or a Pentacles bonus.</p></section>
+        <section style="background:#0e1622;border:1px solid var(--border);border-radius:12px;padding:12px"><h4 style="margin:0 0 6px 0;color:var(--ink)">👑 Sigils</h4>
+          <ul style="margin:0 0 0 1rem;padding:0"><li><strong>Knight</strong>: +2 · <strong>King</strong>: +4</li>
+          <li><strong>Queen</strong>: +1 points, then look at the top 3 cards and keep 2; the rest go to the bottom of the draw pile</li></ul></section>
       </div>
     </div>
   </div>
@@ -630,26 +600,30 @@
   <header class="bar" style="display:flex;align-items:center;justify-content:space-between">
     <h3 style="margin:0">How to Play</h3>
     <div id="tutorialDots" aria-hidden="true">
-      <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
     </div>
    <button type="button" id="tutorialClose" aria-label="Close tutorial">Close</button>
   </header>
   <div class="body" style="font-size:14px;color:var(--sub)">
     <div class="step active">
       <h4 style="margin:0 0 6px 0;color:var(--ink)">1) Build Constructs for points</h4>
-      <p>Make Pairs, Sets, or Runs. Pages (Jokers) can help, but may cost points and extra discards.</p>
+      <p>Pairs, Sets and Runs score by their shape: rarer shapes score more. Pages are jokers but cost 2 points each. Your Constructs stay on the table: on a later turn you can add 1–2 cards to one of them and score the difference.</p>
     </div>
     <div class="step">
       <h4 style="margin:0 0 6px 0;color:var(--ink)">2) Actions (6/7/9)</h4>
-      <p>6 draws 2. 7 steals 1 (Ace can try to block). 9 swaps a card (Ace can try to block).</p>
+      <p>6 draws 3. 7 lets you take 1 card of your choice from your opponent's hand, then you draw 1 from the draw pile. 9 salvages any card from the discard pile. An Ace blocks a 7.</p>
     </div>
     <div class="step">
-      <h4 style="margin:0 0 6px 0;color:var(--ink)">3) Sigils (J/Q/K)</h4>
-      <p>Choose Points (J+1/Q+2/K+3) or Draw (J/Q +1, K +2). Opponent can auto-block by discarding 2 Aces.</p>
+      <h4 style="margin:0 0 6px 0;color:var(--ink)">3) Sigils (Knight/Queen/King)</h4>
+      <p>Knight +2, King +4. Queen: +1 points, then look at the top 3 cards and keep 2.</p>
     </div>
     <div class="step">
       <h4 style="margin:0 0 6px 0;color:var(--ink)">4) Suit bonuses</h4>
-      <p>One-suit Constructs (no Pages) gain bonuses: ♥ +3 • ♣ extra turn • ♦ steal points • ♠ steal up to 2 cards.</p>
+      <p>True Pairs and Runs without Pages: Wands one more action • Cups +3 • Swords steal a card • Pentacles take 2 points. Aces block Swords and Pentacles.</p>
+    </div>
+    <div class="step">
+      <h4 style="margin:0 0 6px 0;color:var(--ink)">5) Drawing</h4>
+      <p>After your play, draw 2 cards one at a time. Tap a market card, the top of the discard pile, or the draw pile. First to 80 wins.</p>
     </div>
 
     <div class="panel" style="display:flex;justify-content:space-between;gap:8px;margin-top:10px">
@@ -703,7 +677,7 @@
         <label>Mode
           <select id="optMode">
             <option value="solo" selected>Solo vs AI</option>
-            <option value="online">Online Multiplayer</option>
+            <option value="online" disabled>Online Multiplayer (paused for v1.2)</option>
           </select>
         </label>
 
@@ -762,6 +736,14 @@
   const $ = (id)=>document.getElementById(id);
   const SUITS=['♠','♥','♦','♣'];
   const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+  // === Arcana v1.3 rules (tuned by expert self-play simulation) ===
+  const RULES = { target:80, market:3, openDeal:9, openKeep:7, endDraw:2, handLimit:8, sixDraw:3,
+    sevenDraw:1, queenLook:3, queenTake:2, queenPts:1,
+    knightPts:2, kingPts:4, reshuffles:1 };
+  const SCORE = { pair:1, truePair:5, set3:7, set4:16, set4r:20, set5:20,
+    run3:8, run4:13, run5:18, runExtra:5, court:1, pagePen:2 };
+  const SUITNAME = {'♠':'Wands','♥':'Cups','♦':'Swords','♣':'Pentacles'};
+  const pl = pid => (pid===0?'P1':'P2');
   const RVAL=r=>({A:1,J:11,Q:12,K:13}[r]||parseInt(r,10));
   const isPage=c=>c.page===true;
   const isJQK=r=>r==='J'||r==='Q'||r==='K';
@@ -791,21 +773,21 @@ return IMG_BASE + `${rankSlug(c.rank)} ${suitSlug(c.suit)}` + EXT;
   }
 function rankTip(c){
   const r = c.rank;
-  if (isPage(c)) return 'Page (Joker): wild; costs 1 extra discard and −1 point when used in non-Page melds.';
-  if (r === 'A') return 'Ace: try to block 7/9 (d6: 4–6 blocks +1); discard 2 to auto-block a Sigil.';
-  if (r === '6') return 'Action 6: Draw 2.';
-  if (r === '7') return 'Action 7: Steal 1 random card (Ace can try to block).';
-  if (r === '9') return 'Action 9: Swap — give 1, take 1 (Ace can try to block).';
-  if (r === 'J') return 'Sigil J: +1 point or draw 1 (can be auto-blocked by 2 Aces).';
-  if (r === 'Q') return 'Sigil Q: +2 points or draw 1 (can be auto-blocked by 2 Aces).';
-  if (r === 'K') return 'Sigil K: +3 points or draw 2 (can be auto-blocked by 2 Aces).';
-  return `${r}${c.suit ? ' of ' + suitSlug(c.suit) : ''}`;
+  if (isPage(c)) return 'Page (joker): stands in for any card in a Set or Run of 3+; −2 points each, no suit bonus.';
+  if (r === 'A') return 'Ace: discard it to block a 7, or a Swords or Pentacles bonus.';
+  if (r === '6') return 'Action 6: draw 3.';
+  if (r === '7') return "Action 7: look at your opponent's hand and take 1 card; then you (the 7's player) draw 1 from the draw pile. An Ace blocks it.";
+  if (r === '9') return 'Action 9 (Salvage): take any 1 card from the discard pile. Can\'t be blocked.';
+  if (r === 'J') return 'Sigil Knight: +2 points.';
+  if (r === 'Q') return "Sigil Queen: +1 points, then look at the top 3 cards and keep 2.";
+  if (r === 'K') return 'Sigil King: +4 points.';
+  return `${r}${c.suit ? ' of ' + (SUITNAME[c.suit]||'') : ''}`;
 }
   // Prefs & save
   const PREF_KEY='arcana_prefs_v2';
-  const SAVE_KEY='arcana_state_v1';
+  const SAVE_KEY='arcana_state_v13';
   const Pref={haptics:false, anims:true, swipe:false, cardSize:'auto', ai:'normal', mode:'solo', role:'host', room:''};
-  function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)); if(p) Object.assign(Pref,p);}catch{}}
+  function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREF_KEY)); if(p) Object.assign(Pref,p);}catch{} Pref.mode='solo';}
   function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(Pref));}catch{}}
 
   const PREFERS_REDUCED_MOTION =
@@ -840,7 +822,7 @@ function banner(html, cls='', ms=2200){
   }, ms);
 }
 function suitBanner(suit, extra=''){
-  const map = { '♥':['heart','♥ Hearts +3'], '♣':['club','♣ Extra turn'], '♦':['diamond','♦ Steal points'], '♠':['spade','♠ Steal up to 2 cards'] };
+  const map = { '♥':['heart','♥ Cups'], '♣':['club','♣ Pentacles'], '♦':['diamond','♦ Swords'], '♠':['spade','♠ Wands'] };
   const [cls, title] = map[suit] || ['','Suit bonus'];
   banner(`<div class="big">${title}</div><div class="sub">${extra}</div>`, cls);
 }
@@ -890,18 +872,21 @@ const Coach = {
   }
 // === BEGIN ADD: centralized win check ===
 function checkWinAfter(pid){
-  if (G.players[pid].score >= 60){
-    log(`${pid===0?'P1':'P2'} win (60)!`);
-    buzz(60);
-    G.started = false;
-    render(); saveState();
-    showEndModal(pid);
-    if (Net.isOnline() && Pref.role === 'host') sendSync(1);
-    return true;
-  }
+  // v1.2: the game ends at the end of a round (see finishTurn), never mid-turn.
   return false;
 }
-    
+function endGame(){
+  const s0=G.players[0].score, s1=G.players[1].score;
+  let w = s0>s1 ? 0 : s1>s0 ? 1 : -1;
+  if (w===-1){
+    const h0=G.players[0].hand.length, h1=G.players[1].hand.length;
+    w = h0<h1 ? 0 : h1<h0 ? 1 : -1;
+  }
+  log(w===-1 ? `Game over: shared win at ${s0}–${s1}.` : `Game over: ${pl(w)} wins ${Math.max(s0,s1)}–${Math.min(s0,s1)}.`);
+  buzz(60);
+  G.started=false; render(); saveState();
+  showEndModal(w);
+}
 // === END ADD: centralized win check ===
  // Drawer helpers: focus, aria-hidden, ESC to close
 function adjustDrawerA11y(el){
@@ -984,17 +969,19 @@ $('endPlayAgain').onclick = ()=>{
 };
 
 function showEndModal(winnerPid){
-  const youWin = (winnerPid === myPid());
-  endTitle.textContent = youWin ? '🎉 You win!' : '😢 You lost';
-  endSub.textContent = youWin
-    ? `You reached 60 points. Final: You ${G.players[myPid()].score} — Opp ${G.players[1-myPid()].score}`
-    : `Opponent reached 60 points. Final: You ${G.players[myPid()].score} — Opp ${G.players[1-myPid()].score}`;
+  const me=G.players[myPid()].score, op=G.players[1-myPid()].score;
+  if (winnerPid === -1){ endTitle.textContent='🤝 Shared win'; endSub.textContent=`Final: You ${me} — Opp ${op}`; }
+  else {
+    const youWin = (winnerPid === myPid());
+    endTitle.textContent = youWin ? '🎉 You win!' : '😢 You lost';
+    endSub.textContent = `Final: You ${me} — Opp ${op}`;
+  }
   openDrawer(endModal);
 }
 // === END ADD: End-of-game modal wiring ===
   // === STATE SERIALIZATION (with masking) ===
   function serialize(){
-    return JSON.stringify({deck:G.deck,discard:G.discard,players:G.players,turn:G.turn,started:G.started,clubChain:G.clubChain});
+    return JSON.stringify({deck:G.deck,discard:G.discard,market:G.market,table:G.table,drawLeft:G.drawLeft,setup:G.setup,players:G.players,turn:G.turn,started:G.started,clubChain:G.clubChain,inBonus:G.inBonus,reshuffles:G.reshuffles,deckDead:G.deckDead,announced:G.announced});
   }
   function serializeFor(viewerPid){
     const maskHand=(h)=>h.map(_=>({back:true}));
@@ -1132,7 +1119,7 @@ document.addEventListener('visibilitychange', ()=>{
   }
 
   // Game state
-  const G={deck:[],discard:[],players:[{hand:[],score:0},{hand:[],score:0}],turn:0,started:false,selected:new Set(),chooseGive:null,aceQuery:null,clubChain:0};
+  const G={deck:[],discard:[],market:[],table:[[],[]],drawLeft:0,setup:false,players:[{hand:[],score:0},{hand:[],score:0}],turn:0,started:false,selected:new Set(),chooseGive:null,aceQuery:null,clubChain:0,inBonus:false,reshuffles:0,deckDead:false,announced:false};
   const Prev={handCounts:[0,0]};
 const Telemetry = {
   player: {
@@ -1198,24 +1185,56 @@ function decayBeliefSlightly(){
 
   // DRAW / RECYCLE
   function recycleIfNeeded(){
-    if(G.deck.length===0 && G.discard.length>0){
+    if(G.deck.length===0 && G.discard.length>0 && (G.reshuffles||0) < RULES.reshuffles){
       G.deck.push(...G.discard.splice(0,G.discard.length));
-      shuffle(G.deck);
-      log('Deck reshuffled.');
+      shuffle(G.deck); G.reshuffles=(G.reshuffles||0)+1;
+      log('Deck reshuffled (once per game).');
     }
   }
   function draw(pid,n){
     for(let i=0;i<n;i++){
       if(G.deck.length===0) recycleIfNeeded();
-      if(G.deck.length===0) break;
+      if(G.deck.length===0){ if(!G.deckDead){ G.deckDead=true; log('The draw pile is empty for good: the game ends after this round.'); } break; }
       G.players[pid].hand.push(G.deck.pop());
     }
   }
   function endOfTurnDraw(pid){ draw(pid,1) }
+  function fillMarket(){
+    while(G.market.length < RULES.market){
+      if(G.deck.length===0) recycleIfNeeded();
+      if(G.deck.length===0) break;
+      G.market.push(G.deck.pop());
+    }
+  }
+  function drawSourcesLeft(){ return G.market.length>0 || G.discard.length>0 || G.deck.length>0 || (G.discard.length>0 && (G.reshuffles||0)<RULES.reshuffles); }
+  function takeDraw(pid, src, id){
+    const h=G.players[pid].hand;
+    if(src==='m'){
+      const i=G.market.findIndex(c=>c.id===id); if(i<0) return false;
+      const c=G.market.splice(i,1)[0]; h.push(c); fillMarket();
+      log(`${pl(pid)} took ${cardLabel(c)} from the market.`);
+    } else if(src==='d'){
+      if(!G.discard.length) return false;
+      const c=G.discard.pop(); h.push(c);
+      log(`${pl(pid)} took ${cardLabel(c)} from the discard pile.`);
+    } else {
+      const before=h.length; draw(pid,1); if(h.length===before) return false; log(`${pl(pid)} drew from the draw pile.`);
+    }
+    G.drawLeft=Math.max(0,G.drawLeft-1);
+    return true;
+  }
+  function humanDraw(src, id){
+    const pid=myPid();
+    if(!G.started || G.turn!==pid || G.drawLeft<=0) return;
+    const ok=takeDraw(pid, src, id);
+    if(!ok && src==='p' && G.deckDead){ G.drawLeft=0; }
+    if(G.drawLeft<=0 || !drawSourcesLeft()) return afterDraw(pid);
+    render(); saveState();
+  }
 
 function ensureMyTurnUI(){
-  const myTurn = G.started && (G.turn === myPid());
-  const ids = ['btnAction','btnSigil','btnConstruct','btnDiscard','mbAction','mbSigil','mbConstruct','mbDiscard'];
+  const myTurn = G.started && (G.turn === myPid()) && !G.setup && !(G.drawLeft>0);
+  const ids = ['btnAction','btnSigil','btnConstruct','btnDiscard','btnAddOn','mbAction','mbSigil','mbConstruct','mbDiscard','mbAddOn'];
   ids.forEach(id => {
     const el = $(id); if (!el) return;
     el.disabled = !myTurn;
@@ -1241,9 +1260,8 @@ function render(){
     const live = $('srLive');
     if (live){ live.textContent=''; setTimeout(()=> live.textContent = $('turnTag').textContent, 0); }
   }
-  if (G.started && G.clubChain > 0 && G.turn === myPid()){
-    const n = Math.min(2, G.clubChain);
-    $('turnTag').textContent = $('turnTag').textContent + ` • extra turn (${n}/2)`;
+  if (G.started && G.inBonus && G.turn === myPid()){
+    $('turnTag').textContent = $('turnTag').textContent + ' • Wands bonus action';
   }
 
   $('modeTag').textContent = Pref.mode==='online'
@@ -1299,6 +1317,66 @@ function render(){
   ensureMyTurnUI();
   updateStartDisabled();
   updateConstructPreview();
+  renderTable();
+}
+function renderTable(){
+  const me=myPid();
+  const live = G.started && G.turn===me && G.drawLeft>0;
+  const dr=$('drawRow'); if(!dr) return;
+  dr.innerHTML=''; dr.classList.toggle('live', live);
+  const slot=(label, node, onTake)=>{
+    const w=document.createElement('div'); w.className='draw-slot';
+    w.appendChild(node);
+    const l=document.createElement('div'); l.className='lbl'; l.textContent=label; w.appendChild(l);
+    if(live && onTake){ node.onclick=onTake; node.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); onTake(); } }; node.tabIndex=0; }
+    dr.appendChild(w);
+  };
+  (G.market||[]).forEach(c=> slot('Market', cardNode(c,true), ()=>humanDraw('m', c.id)));
+  if(G.discard.length){ const top=G.discard[G.discard.length-1]; slot('Top discard', cardNode(top,true), ()=>humanDraw('d', top.id)); }
+  if(G.deck.length || (G.discard.length && (G.reshuffles||0)<RULES.reshuffles)){ slot(`Draw pile (${G.deck.length})`, cardNode({back:true},false), ()=>humanDraw('p')); }
+  $('drawHint').textContent = !G.started ? '—' : (live ? `Take ${G.drawLeft} more` : (G.setup ? 'Choose your opening hand' : 'After your play'));
+  const paint=(pid, host)=>{
+    host.innerHTML='';
+    const T=(G.table&&G.table[pid])||[];
+    if(!T.length){ const e=document.createElement('div'); e.className='empty'; e.textContent='None yet'; host.appendChild(e); return; }
+    T.forEach((t,ti)=>{
+      const box=document.createElement('div'); box.className='tc';
+      t.cards.forEach(c=> box.appendChild(cardNode(c,true)));
+      const v=document.createElement('div'); v.className='val'; v.textContent=`${kindName(t.kind)} · ${t.value}`; box.appendChild(v);
+      if(pid===me && G.turn===me && !G.setup && !(G.drawLeft>0) && G.selected.size>=1 && G.selected.size<=2){
+        const add=G.players[me].hand.filter(c=>G.selected.has(c.id));
+        const chk=validateAddOn(me, ti, add);
+        if(chk.valid){ box.classList.add('target'); box.title=`Add on for +${chk.delta}`; box.onclick=()=> userAction({type:'EXTEND',pid:me,ti,ids:add.map(c=>c.id)}); }
+      }
+      host.appendChild(box);
+    });
+  };
+  paint(me, $('youTable')); paint(1-me, $('aiTable'));
+}
+function kindName(k){ return ({PAIR:'Pair',TRUE_PAIR:'True Pair',SET:'Set',RUN:'Run',PAGE_ONLY:'Pages'})[k]||k; }
+function validateAddOn(pid, ti, add){
+  const t=(G.table[pid]||[])[ti];
+  if(!t) return {valid:false, reason:'Pick one of your Constructs.'};
+  if(t.kind==='PAGE_ONLY') return {valid:false, reason:'Page-only plays can’t be added to.'};
+  if(add.length<1 || add.length>2) return {valid:false, reason:'Add 1 or 2 cards.'};
+  const chk=validateConstruct([...t.cards, ...add]);
+  if(!chk.valid) return {valid:false, reason:'That doesn’t make a legal shape.'};
+  const fam=k=>(k==='RUN'?'RUN':'SET');
+  if(fam(chk.kind)!==fam(t.kind)) return {valid:false, reason:'That doesn’t make a legal shape.'};
+  const val=chk.points-(chk.suitBonus==='CUPS'?3:0);
+  if(val<=t.value) return {valid:false, reason:'Adding on has to score more.'};
+  return {valid:true, delta:val-t.value, value:val, kind:chk.kind};
+}
+function addOnSelected(){
+  if (!G.started){ log('Game not started.'); return; }
+  const me=myPid();
+  if (G.turn!==me || G.setup || G.drawLeft>0){ log('Not your turn to play.'); return; }
+  const add=G.players[me].hand.filter(c=>G.selected.has(c.id));
+  if (add.length<1 || add.length>2){ log('Select 1 or 2 cards, then tap one of your Constructs (or press Add on).'); return; }
+  let best=null, why='You have no Constructs on the table yet.';
+  (G.table[me]||[]).forEach((t,ti)=>{ const v=validateAddOn(me,ti,add); if(v.valid){ if(!best||v.delta>best.delta) best={ti,delta:v.delta}; } else why=v.reason; });
+  if(!best){ log(`Can’t add on: ${why}`); toastSafe('No Construct takes those cards'); return; }
+  userAction({type:'EXTEND',pid:me,ti:best.ti,ids:add.map(c=>c.id)});
 }
   function updateStartDisabled(){
     const shouldDisableStart=(Pref.mode==='online' && Pref.role!=='host');
@@ -1364,6 +1442,7 @@ if (show && typeof c.id === 'number') {
     else { G.selected.add(id); node.classList.add('selected'); node.setAttribute('aria-pressed','true') }
 updateConstructPreview();
 paintHints();
+renderTable();
 }
   function typeOf(c){
     if(isPage(c)) return 'Page';
@@ -1375,8 +1454,24 @@ paintHints();
 
   function startNew(){
     G.deck=buildDeck(); G.discard=[]; G.players=[{hand:[],score:0},{hand:[],score:0}];
-    G.turn=0; G.started=true; G.selected.clear(); G.clubChain=0;
-    draw(0,7); draw(1,7); log('New game. P1 starts.');
+    G.turn=0; G.started=true; G.selected.clear(); G.clubChain=0; G.inBonus=false; G.reshuffles=0; G.deckDead=false; G.announced=false;
+    G.market=[]; G.table=[[],[]]; G.drawLeft=0; G.setup=true;
+    draw(0,RULES.openDeal); draw(1,RULES.openDeal); log('New game. P1 starts.');
+    const nDisc=RULES.openDeal-RULES.openKeep;
+    aiDiscardDown(1, nDisc);
+    const finishSetup=(ids)=>{
+      ids.forEach(id=>discardFromHandById(0,id));
+      fillMarket(); G.setup=false;
+      log(`Each player kept ${RULES.openKeep} and discarded ${nDisc}. The market is out.`);
+      render(); saveState();
+    };
+    setTimeout(()=>{
+      if (myPid()===0 && !window.AUTO_HUMAN){
+        const ask=()=> openPick({ title:'Opening hand', hint:`Choose ${nDisc} cards to discard. You keep the other ${RULES.openKeep}.`,
+          cards:G.players[0].hand.slice(), need:nDisc, cancellable:false, onConfirm:finishSetup, onCancel:()=>setTimeout(ask,50) });
+        ask();
+      } else { aiDiscardDown(0, nDisc); finishSetup([]); }
+    }, 0);
 
 // --- START PATCH: reset Telemetry on new game ---
 Telemetry.player.actions = 0;
@@ -1404,150 +1499,123 @@ render(); maybeSafetyDraw(); saveState();
     return out;
   }
   function endTurn(){
-  // draw for the player whose turn just ended
-  draw(G.turn, 1);
-
-  // advance turn and clean transient state
-  G.turn = 1 - G.turn;
-      // If the human just finished their turn (next up is AI), decay ace beliefs slightly
-  if (G.turn === 1) decayBeliefSlightly();
-  G.selected.clear();
-  G.clubChain = 0;
-  G.aceQuery = null;   // clear any stale ace prompts
-  G.chooseGive = null; // clear any stale 9-give modal
-
-  render();
-  ensureMyTurnUI();
-  maybeSafetyDraw();
-  saveState();
-
-  if (G.started && Pref.mode === 'solo' && G.turn === 1) setTimeout(aiTakeTurn, 380);
-  if (Net.isOnline() && Pref.role === 'host') sendSync(1);
-
+    const pid = G.turn;
+    G.inBonus = false;
+    G.drawLeft = RULES.endDraw;
+    if (pid === myPid() && !window.AUTO_HUMAN){
+      if (!drawSourcesLeft()){ return afterDraw(pid); }
+      G.selected.clear(); render(); saveState();
+      toastSafe('Draw 2: market, top discard or draw pile');
+      return;
+    }
+    aiDraw(pid);
+    afterDraw(pid);
   }
-  function maybeSafetyDraw(){ if(!G.started) return; const pid=G.turn; if(G.players[pid].hand.length<=1){ draw(pid,3); log(`${pid===0?'P1':'P2'} drew 3 (safety).`); render() } }
+  function afterDraw(pid){
+    G.drawLeft = 0;
+    const over = G.players[pid].hand.length - RULES.handLimit;
+    if (over > 0){
+      if (pid === myPid()){
+        render();
+        const ask = ()=> openPick({ title:`Hand limit ${RULES.handLimit}`, hint:`Discard ${over} card${over>1?'s':''}.`,
+          cards:G.players[pid].hand.slice(), need:over, cancellable:false,
+          onConfirm:(ids)=>{ ids.forEach(id=>discardFromHandById(pid,id)); log(`${pl(pid)} discarded ${over} to the hand limit.`); finishTurn(); },
+          onCancel:()=> setTimeout(ask, 50) });
+        return ask();
+      }
+      aiDiscardDown(pid, over);
+      log(`${pl(pid)} discarded ${over} to the hand limit.`);
+    }
+    finishTurn();
+  }
+  function finishTurn(){
+    const pid = G.turn;
+    const T = RULES.target;
+    if (pid===0 && G.players[0].score>=T && !G.announced){
+      G.announced=true;
+      log(`P1 reached ${T}. P2 gets one last turn.`);
+      toastSafe(`P1 reached ${T} — P2 gets one last turn`);
+    }
+    // P1 always starts, so a round ends after P2's turn.
+    if (pid===1 && (G.players[0].score>=T || G.players[1].score>=T || G.deckDead)) return endGame();
+
+    G.turn = 1 - pid;
+    if (G.turn === 1) decayBeliefSlightly();
+    G.selected.clear();
+    G.clubChain = 0;
+    G.aceQuery = null;
+    G.chooseGive = null;
+    render();
+    ensureMyTurnUI();
+    saveState();
+    if (G.started && Pref.mode === 'solo' && G.turn === 1) setTimeout(aiTakeTurn, 380);
+  }
+  function maybeSafetyDraw(){ /* v1.2: no safety draw; you draw 2 every turn */ }
 
   function validateConstruct(cards){
-    const res={valid:false,kind:'',points:0,suit:null,jokersUsed:0,suitBonus:null,reason:''}; 
-    res.pagePenalty = 0;
+    const res={valid:false,kind:'',points:0,suit:null,jokersUsed:0,suitBonus:null,reason:'',pagePenalty:0,base:0,courtBonus:0};
     const pages=cards.filter(isPage), non=cards.filter(c=>!isPage(c));
     res.jokersUsed=pages.length;
 
     if(non.length===0){
-      if(pages.length===2){res.valid=true;res.kind='PAGE_ONLY';res.points=4;return res;}
-      if(pages.length===3){res.valid=true;res.kind='PAGE_ONLY';res.points=7;res.bonus={draw:3};return res;}
-      if(pages.length===4){res.valid=true;res.kind='PAGE_ONLY';res.points=15;res.bonus={refill:true};return res;}
-      res.reason='Need 2–4 Pages for Page-only'; return res;
+      if(pages.length===2){res.valid=true;res.kind='PAGE_ONLY';res.points=res.base=6;return res;}
+      if(pages.length===3){res.valid=true;res.kind='PAGE_ONLY';res.points=res.base=10;res.bonus={draw:3};return res;}
+      if(pages.length===4){res.valid=true;res.kind='PAGE_ONLY';res.points=res.base=20;return res;}
+      res.reason='Page-only plays need 2–4 Pages'; return res;
+    }
+    const courts = non.filter(c=>isJQK(c.rank)).length;
+    const sameSuit = non.every(c=>c.suit===non[0].suit);
+    const sameRank = non.every(c=>c.rank===non[0].rank);
+    const finish=(kind,base,suitOk)=>{
+      res.valid=true; res.kind=kind; res.base=base;
+      res.courtBonus=courts*SCORE.court;
+      res.pagePenalty=pages.length*SCORE.pagePen;
+      res.points=base+res.courtBonus-res.pagePenalty;
+      if(suitOk && pages.length===0 && sameSuit){ res.suit=non[0].suit; applySuitBonus(res, true); }
+      return res;
+    };
+
+    if(cards.length===2){
+      if(pages.length>0){ res.reason='A Page can’t make a Pair'; return res; }
+      if(non[0].rank!==non[1].rank){ res.reason='A Pair needs 2 of the same rank'; return res; }
+      if(non[0].suit===non[1].suit) return finish('TRUE_PAIR', SCORE.truePair, true);
+      return finish('PAIR', SCORE.pair, false);
+    }
+    if(cards.length<2){ res.reason='Select 2+ cards'; return res; }
+
+    // Sets: 3+ of one rank (Pages need at least 2 real cards)
+    if(sameRank && non.length>=2){
+      const n=cards.length;
+      let base = n===3 ? SCORE.set3 : n===4 ? SCORE.set4 : SCORE.set5;
+      if(n===4 && pages.length===0 && new Set(non.map(c=>c.suit)).size===4) base=SCORE.set4r;
+      return finish('SET', base, false);
     }
 
-    const sameSuit=non.every(c=>c.suit===non[0].suit);
-    const suit=sameSuit?non[0].suit:null;
-    res.suit=suit;
-
-// RUNS: must be one suit (Pages allowed as gaps); Aces can be 1 or 14 for validation,
-// but ALWAYS score as 1.
-if (cards.length >= 3 && sameSuit) {
-  const aceHighVals = non.map(c => (c.rank === 'A' ? 14 : RVAL(c.rank)));
-  const aceLowVals  = non.map(c => RVAL(c.rank)); // A = 1
-
-  function analyze(vals){
-    const arr = vals.slice().sort((a,b)=>a-b);
-    // no duplicate ranks in a run
-    for (let i=1;i<arr.length;i++){
-      if (arr[i] === arr[i-1]) return {ok:false, gaps:1e9};
-    }
-    let gaps = 0;
-    for (let i=1;i<arr.length;i++){
-      const diff = arr[i] - arr[i-1];
-      if (diff <= 0) return {ok:false, gaps:1e9};
-      gaps += (diff - 1);
-    }
-    return {ok:true, gaps};
-  }
-
-  const A = analyze(aceLowVals);
-  const B = analyze(aceHighVals);
-  const best = (B.gaps < A.gaps ? B : A); // pick the easier interpretation
-
-  if (best.ok && best.gaps <= pages.length) {
-  // Aces always score low (1)
-  const sum = non.reduce((s,c)=> s + RVAL(c.rank), 0);
-
-  res.valid = true;
-  res.kind = 'RUN';
-
-  // Pages only extend length, never add rank value
-  res.points = sum + non.length + pages.length;
-
-  // Apply page penalties
-if (pages.length > 0) {
-  res.points -= pages.length;     // −1 each
-  res.pagePenalty = pages.length; // record penalty for logging/preview
-} else {
-  res.pagePenalty = 0;
-}
-
-  // Suit bonus only if no Pages
-  if (pages.length === 0) {
-    applySuitBonus(res, true);
-  }
-
-  return res;
-}
-}
-    
-    if(cards.length===2 && pages.length===0){
-      if(non[0].rank===non[1].rank){
-        const pts=(non[0].suit===non[1].suit)?5:2;
-        res.valid=true;res.kind=(pts===5?'TRUE_PAIR':'PAIR');res.points=pts;res.pagePenalty=0;
-        if(pts===5 && suit) applySuitBonus(res,true);
-        return res;
+    // Runs: 3+ in a row, one suit; Pages fill gaps or extend either end
+    if(sameSuit && non.length>=2){
+      const tryVals=(vals)=>{
+        const a=vals.slice().sort((x,y)=>x-y);
+        for(let i=1;i<a.length;i++) if(a[i]===a[i-1]) return null;
+        const gaps=(a[a.length-1]-a[0]+1)-a.length;
+        return gaps;
+      };
+      const lo=tryVals(non.map(c=>RVAL(c.rank)));
+      const hi=tryVals(non.map(c=>c.rank==='A'?14:RVAL(c.rank)));
+      const ok=[lo,hi].filter(g=>g!==null && g<=pages.length);
+      if(ok.length && cards.length<=14){
+        const L=cards.length;
+        const base = L===3 ? SCORE.run3 : L===4 ? SCORE.run4 : SCORE.run5 + SCORE.runExtra*(L-5);
+        return finish('RUN', base, true);
       }
     }
-
-    if(pages.length===0 && non.length>=3 && non.every(c=>c.rank===non[0].rank)){
-      const r=RVAL(non[0].rank), n=cards.length; let pts=0;
-      if(n===3) pts=2*r+2;
-      else if(n===4){ const suits=new Set(non.map(c=>c.suit)); pts=(suits.size===4)?4*r:3*r; }
-      else if(n>=5) pts=3*r+2;
-      res.valid=true;res.kind='SET';res.points=pts; res.pagePenalty=0; if(suit) applySuitBonus(res,true);
-      return res;
-    }
-
-    if (non.length >= 2 && non.every(c => c.rank === non[0].rank) && cards.length >= 3 && pages.length > 0) {
-  const r = RVAL(non[0].rank);
-  const n = non.length + pages.length;  // total cards in the set
-
-  let pts = 0;
-  if (n === 3) pts = 2 * r + 2;
-  else if (n === 4) {
-    const suits = new Set(non.map(c => c.suit));
-    pts = (suits.size === 4) ? 4 * r : 3 * r;
-  }
-  else if (n >= 5) pts = 3 * r + 2;
-
-  // apply penalties
-  pts -= pages.length;
-  res.pagePenalty = pages.length;
-
-  res.valid = true;
-  res.kind = 'SET';
-  res.points = pts;
-
-  if (suit && n >= 5) applySuitBonus(res, true);
-
-  return res;
-}
-
-
     res.reason='Not a valid Construct'; return res;
   }
  function applySuitBonus(res, allow){
   if(!res.suit || !allow) return;
-  if(res.suit==='♥'){ res.points+=3; res.suitBonus='HEARTS'; }
-  if(res.suit==='♣'){ res.suitBonus='CLUBS'; }
-  if(res.suit==='♦'){ res.suitBonus='DIAMONDS'; }
-  if(res.suit==='♠'){ res.suitBonus='SPADES'; }
+  if(res.suit==='♥'){ res.points+=3; res.suitBonus='CUPS'; }
+  if(res.suit==='♣'){ res.suitBonus='PENTACLES'; }
+  if(res.suit==='♦'){ res.suitBonus='SWORDS'; }
+  if(res.suit==='♠'){ res.suitBonus='WANDS'; }
 }
   function currentSelected(pid){
     const ids=[...G.selected]; return G.players[pid].hand.filter(c=>ids.includes(c.id));
@@ -1557,22 +1625,6 @@ if (pages.length > 0) {
     if(cards.length<2){ log('Select 2+ cards for a construct'); return null }
     const check=validateConstruct(cards);
     if(!check.valid){ log(check.reason||'Invalid construct'); return null }
-
-    if(check.jokersUsed>0 && check.kind!=='PAGE_ONLY'){
-  const excluded = new Set(cards.map(c=>c.id));
-  const pool = G.players[pid].hand.filter(c => !excluded.has(c.id) && !isPage(c));
-  if (pool.length < check.jokersUsed){ log('Not enough cards to pay Page cost'); return null }
-
-  // Human chooses; only AI auto-picks.
-  if (pid !== myPid()){
-    pool.sort((a,b)=>RVAL(a.rank)-RVAL(b.rank));
-    const extras = pool.slice(0, check.jokersUsed).map(c=>c.id);
-    return { type:'CONSTRUCT', pid, ids:cards.map(c=>c.id), extras, info:check };
-  } else {
-    openPayDrawer(pid, cards.map(c=>c.id), check.jokersUsed, pool);
-    return null;
-  }
-}
     return {type:'CONSTRUCT',pid,ids:cards.map(c=>c.id),extras:[],info:check};
   }
 function updateConstructPreview(){
@@ -1605,17 +1657,17 @@ function updateConstructPreview(){
 
     // suit icon (if any)
     let suitIcon = '';
-    if (res.suitBonus === 'HEARTS')   suitIcon = '<span class="suit-ico heart">♥</span>';
-    if (res.suitBonus === 'CLUBS')    suitIcon = '<span class="suit-ico club">♣</span>';
-    if (res.suitBonus === 'DIAMONDS') suitIcon = '<span class="suit-ico diamond">♦</span>';
-    if (res.suitBonus === 'SPADES')   suitIcon = '<span class="suit-ico spade">♠</span>';
+    if (res.suitBonus === 'CUPS')      suitIcon = '<span class="suit-ico heart">♥</span>';
+    if (res.suitBonus === 'PENTACLES') suitIcon = '<span class="suit-ico club">♣</span>';
+    if (res.suitBonus === 'SWORDS')    suitIcon = '<span class="suit-ico diamond">♦</span>';
+    if (res.suitBonus === 'WANDS')     suitIcon = '<span class="suit-ico spade">♠</span>';
 
     // points: base + notes
     let note = `${suitIcon}<strong>+${res.points}</strong>`;
-    if (res.suitBonus==='HEARTS')   note += ' (♥ +3)';
-    if (res.suitBonus==='CLUBS')    note += ' (♣ extra turn)';
-    if (res.suitBonus==='DIAMONDS') note += ' (♦ steal)';
-    if (res.suitBonus==='SPADES')   note += ' (♠ steal cards)';
+    if (res.suitBonus==='CUPS')      note += ' (Cups +3)';
+    if (res.suitBonus==='PENTACLES') note += ' (Pentacles: take 2 pts)';
+    if (res.suitBonus==='SWORDS')    note += ' (Swords: steal a card)';
+    if (res.suitBonus==='WANDS')     note += ' (Wands: bonus action)';
 
     // page penalty badge
     if (res.valid && res.kind!=='PAGE_ONLY' && (res.pagePenalty||0) > 0){
@@ -1625,25 +1677,19 @@ function updateConstructPreview(){
     ptsEl.innerHTML = note;
     ptsEl.classList.remove('preview-bad'); ptsEl.classList.add('preview-good');
 
-    if (res.jokersUsed>0 && res.kind!=='PAGE_ONLY'){
-      extraEl.style.display = 'inline-block';
-      extraEl.className = 'pill';
-      extraEl.textContent = `Pay Page cost: discard ${res.jokersUsed}`;
-    }
+
 // breakdown chip: base + suit − pages (stable node, no duplicates)
-let basePts = res.points;
-if (res.suitBonus === 'HEARTS') basePts -= 3; // only hearts changes point total directly
 const pagePen = res.pagePenalty || 0;
-const suitTxt = res.suitBonus ? ` • Suit: ${res.suitBonus}` : '';
+const suitTxt = res.suitBonus ? ` • ${res.suitBonus[0]+res.suitBonus.slice(1).toLowerCase()}` : '';
 const bd = $('previewBreakdown');
 if (bd){
   bd.style.display = 'inline-block';
-  bd.textContent = `Base: ${basePts}${suitTxt}${pagePen?` • Pages: −${pagePen}`:''}`;
+  bd.textContent = `Base: ${res.base}${res.courtBonus?` • Court: +${res.courtBonus}`:''}${suitTxt}${pagePen?` • Pages: −${pagePen}`:''}`;
 }
 
 // preview suit glow on the hand region
 if (res.suitBonus){
-  const map = {HEARTS:'heart',CLUBS:'club',DIAMONDS:'diamond',SPADES:'spade'};
+  const map = {CUPS:'heart',PENTACLES:'club',SWORDS:'diamond',WANDS:'spade'};
   const cls = map[res.suitBonus] || '';
   const h = $('yourHand');
   h.classList.remove('heart','club','diamond','spade','suit-glow');
@@ -1737,127 +1783,53 @@ function paintHints(){
       case 'START': startNew(); if(Net.isOnline() && Pref.role==='host'){ sendSync(1) } return;
 
       case 'CONSTRUCT': {
-  const pid = act.pid;
-  const opp = 1 - pid;
-
-  // pull the base cards
   const cards = removeFromHandByIds(pid, act.ids || []);
   const check = validateConstruct(cards);
-
-  if (!check.valid) {
-    G.players[pid].hand.push(...cards);
-    log('Invalid construct (check)');
-    render();
-    return;
-  }
-
-  // pay Page cost if any (extras were chosen)
-  if (act.extras && act.extras.length) {
-    const extraCards = removeFromHandByIds(pid, act.extras);
-    G.discard.push(...extraCards);
-    log(`Paid Page cost: discarded ${extraCards.length}.`);
-  }
-
-  // score + log the play
+  if (!check.valid) { G.players[pid].hand.push(...cards); log('Invalid construct (check)'); render(); return; }
   G.players[pid].score += check.points;
   bumpScore(pid);
-  G.discard.push(...cards);
-  log(`${pid===0?'P1':'P2'} played ${check.kind} [${labelList(cards)}] for +${check.points}.`); 
-        {
-  const base = (check.suitBonus==='HEARTS') ? (check.points - 3) : check.points;
-  const suitTxt = check.suitBonus ? ` + ${check.suitBonus.toLowerCase()}` : '';
-  const pageTxt = (check.pagePenalty||0) > 0 ? ` − ${check.pagePenalty} page${check.pagePenalty>1?'s':''}` : '';
-  log(`Breakdown: ${base}${suitTxt}${pageTxt}`);
-}
+  G.table[pid].push({cards:cards.slice(), value:check.points-(check.suitBonus==='CUPS'?3:0), kind:check.kind});
+  log(`${pl(pid)} played ${check.kind.replace('_',' ')} [${labelList(cards)}] for +${check.points}.`);
+  log(`Breakdown: base ${check.base}${check.courtBonus?` + court ${check.courtBonus}`:''}${check.suitBonus==='CUPS'?' + Cups 3':''}${check.pagePenalty?` − Pages ${check.pagePenalty}`:''}`);
   buzz(20);
-
-  // page penalty note (non Page-only)
-  if (check.kind!=='PAGE_ONLY' && (check.pagePenalty||0) > 0){
-    log(`Page penalty −${check.pagePenalty}.`);
-  }
-
-  // suit-bonus logs + banner
-  if (check.suitBonus === 'HEARTS')   { log('♥ bonus: +3.');                     suitBanner('♥', '+3 points'); }
-  if (check.suitBonus === 'CLUBS')    { log('♣ bonus: extra turn.');             suitBanner('♣', 'Take another turn (cap 2)'); }
-  if (check.suitBonus === 'DIAMONDS') { log('♦ bonus: steal points.');           suitBanner('♦', 'Roll d6 to steal 1–3'); }
-  if (check.suitBonus === 'SPADES')   { log('♠ bonus: steal up to 2 cards.');    suitBanner('♠', 'Steal up to 2 random cards'); }
-
-  // 🔔 local glow only when an actual suit bonus fired
-  if (pid === myPid() && check.suitBonus) {
-    suitPulse(check.suit);
-  }
-
-  // page-only bonuses
-  if (check.kind === 'PAGE_ONLY'){
-    if (check.bonus && check.bonus.draw){
-      draw(pid, check.bonus.draw);
-      log(`Drew ${check.bonus.draw}.`);
-    }
-    if (check.bonus && check.bonus.refill){
-      const need = Math.max(0, 7 - G.players[pid].hand.length);
-      if (need > 0){ draw(pid, need); log('Refilled to 7.'); }
-    }
-  }
-
-  // diamonds: steal points (d6 → 1/2/3)
-  if (check.suitBonus === 'DIAMONDS'){
-    const roll = 1 + Math.floor(Math.random()*6);
-    const steal = (roll<=2)?1:(roll<=4)?2:3;
-    const give = Math.min(steal, G.players[opp].score);
-    G.players[opp].score -= give;
-    G.players[pid].score += give;
-    bumpScore(pid);
-    log(`♦ d6=${roll} → stole ${give}.`);
-    toast(`<div>♦ Diamonds roll: <span class="die">${roll}</span> → +${give}</div>`);
-  }
-
-  // spades: steal up to 2 random cards
-  if (check.suitBonus === 'SPADES'){
-    const oppH = G.players[opp].hand;
-    for (let i=0; i<2 && oppH.length>0; i++){
-      const j = rnd(oppH.length);
-      const c = oppH.splice(j,1)[0];
-      G.players[pid].hand.push(c);
-    }
-    log(`♠ stole up to 2 random card(s).`);
-    toast(`<div>♠ Stole up to 2 random cards</div>`);
-  }
-
-  // telemetry
   if (pid===0){ Telemetry.player.constructs++; markPlayerTurn('construct'); }
-
-  // win check
-  if (checkWinAfter(pid)) return;
-
-  // clubs: extra turn handling (cap 2)
-  if (check.suitBonus === 'CLUBS'){
-    G.selected.clear();
-    render();
-
-    endOfTurnDraw(pid); // still draw 1 at end of that turn
-    G.clubChain = (G.turn===pid ? G.clubChain+1 : 1);
-    if (G.clubChain <= 2){
-      log(`${pid===0?'P1':'P2'} take an extra turn (${G.clubChain}/2).`);
-      ensureMyTurnUI();
-      render(); maybeSafetyDraw(); saveState();
-      if (Pref.mode==='solo' && pid===1) setTimeout(aiTakeTurn, 380);
-      if (Net.isOnline() && Pref.role==='host'){ sendSync(1) }
-      return;
-    } else {
-      log(`Clubs extra-turn cap reached (2); passing turn.`);
-      G.clubChain = 0;
-    }
-  }
-
+  if (check.kind==='PAGE_ONLY' && check.bonus && check.bonus.draw){ draw(pid, check.bonus.draw); log(`Drew ${check.bonus.draw}.`); }
+  if (pid === myPid() && check.suitBonus) suitPulse(check.suit);
   G.selected.clear();
-  endTurn();
-  return;
+  if (check.suitBonus === 'CUPS'){ log('Cups bonus: +3.'); suitBanner('♥', 'Cups: +3 points'); }
+  if (check.suitBonus === 'WANDS'){
+    suitBanner('♠', 'Wands: one more action');
+    if (!G.inBonus){
+      G.inBonus = true;
+      log(`${pl(pid)} takes a Wands bonus action (no draw for it).`);
+      render(); ensureMyTurnUI(); saveState();
+      if (Pref.mode==='solo' && pid===1) setTimeout(aiTakeTurn, 380);
+      return;
+    }
+    log('Wands: a bonus action can’t earn another.');
+  }
+  if (check.suitBonus === 'SWORDS'){ suitBanner('♦', 'Swords: steal 1 card'); return queryAce('ASWORD', pid, opp, {}); }
+  if (check.suitBonus === 'PENTACLES'){ suitBanner('♣', 'Pentacles: take 2 points'); return queryAce('APENT', pid, opp, {}); }
+  return endTurn();
 }
+      case 'EXTEND': {
+        const add=G.players[pid].hand.filter(c=>(act.ids||[]).includes(c.id));
+        const v=validateAddOn(pid, act.ti, add);
+        if(!v.valid){ log(v.reason); render(); return; }
+        const t=G.table[pid][act.ti];
+        removeFromHandByIds(pid, act.ids);
+        t.cards.push(...add); t.value=v.value; t.kind=v.kind;
+        if (t.kind==='RUN'){ const reals=t.cards.filter(c=>!isPage(c)); const hiAce=reals.some(c=>c.rank==='K'||c.rank==='Q'); const val=c=>c.rank==='A'&&hiAce?14:RVAL(c.rank); const pages=t.cards.filter(isPage); t.cards=reals.sort((a,b)=>val(a)-val(b)).concat(pages); }
+        G.players[pid].score+=v.delta; bumpScore(pid);
+        log(`${pl(pid)} added [${labelList(add)}] to their ${kindName(t.kind)} for +${v.delta}.`);
+        buzz(20);
+        G.selected.clear(); return endTurn();
+      }
       case 'ACTION_6': {
         const c=discardFromHandById(pid,act.cardId);
         if(!c){ log('6: invalid card.'); return }
-        draw(pid,2);
-        log(`${pid===0?'P1':'P2'} played 6 [${cardLabel(c)}] → Draw 2.`);
+        draw(pid,RULES.sixDraw);
+        log(`${pl(pid)} played 6 [${cardLabel(c)}] → draw ${RULES.sixDraw}.`);
         if (pid===0){ Telemetry.player.actions++; markPlayerTurn('action'); }
         G.selected.clear(); endTurn(); return;
       }
@@ -1865,167 +1837,128 @@ function paintHints(){
             case 'ACTION_7': {
   const c=discardFromHandById(pid,act.cardId);
   if(!c){ log('7: invalid card.'); return }
-  log(`${pid===0?'P1':'P2'} played 7 [${cardLabel(c)}] (Ace can attempt to block).`);
-  actionBanner('🎯 Action 7', 'Ace can attempt to block');
+  log(`${pl(pid)} played 7 [${cardLabel(c)}] (an Ace can block it).`);
+  actionBanner('🎯 Action 7', 'Steal a card of your choice');
   if (pid===0){ Telemetry.player.actions++; markPlayerTurn('action'); }
   G.selected.clear(); return queryAce('A7',pid,1-pid,{cardId:act.cardId});
 }
 
             case 'ACTION_9': {
-  const giveCard=G.players[pid].hand.find(c=>c.id===act.giveId);
-  if(!giveCard){ log('9: invalid give card.'); return }
-  const nine=G.players[pid].hand.find(c=>c.id===act.cardId && c.rank==='9');
-  if(!nine){ log('9: invalid 9.'); return }
-  discardFromHandById(pid,nine.id);
-  takeFromHandById(pid,giveCard.id);
-  log(`${pid===0?'P1':'P2'} played 9 [${cardLabel(nine)}] (Ace can attempt to block).`);
-  actionBanner('🎯 Action 9', 'Ace can attempt to block');
+  const nine=takeFromHandById(pid,act.cardId);
+  if(!nine || nine.rank!=='9'){ if(nine) G.players[pid].hand.push(nine); log('9: invalid card.'); return }
+  let idx=G.discard.findIndex(c=>c.id===act.pickId);
+  if(idx<0 && G.discard.length){ const best=aiPickSalvage(pid); idx=G.discard.findIndex(c=>c.id===best.id); }
+  if(idx>=0){
+    const got=G.discard.splice(idx,1)[0];
+    G.players[pid].hand.push(got);
+    log(`${pl(pid)} played 9 (Salvage) → took ${cardLabel(got)} from the discard pile.`);
+    actionBanner('🎯 Salvage', `Took ${cardLabel(got)}`);
+  } else {
+    log(`${pl(pid)} played 9 (Salvage) → the discard pile was empty.`);
+  }
+  G.discard.push(nine);
   if (pid===0){ Telemetry.player.actions++; markPlayerTurn('action'); }
-  G.selected.clear(); return queryAce('A9',pid,1-pid,{give:giveCard});
+  G.selected.clear(); return endTurn();
 }
 
       case 'SIGIL': {
         const s=G.players[pid].hand.find(c=>c.id===act.cardId && isJQK(c.rank));
-        if(!s || s.rank!==act.rank){ log('Sigil: invalid card.'); return }
+        if(!s){ log('Sigil: invalid card.'); return }
         const r=s.rank; discardFromHandById(pid,s.id);
-        const target=1-pid; const tHand=G.players[target].hand;
-        const aceCount=tHand.filter(c=>c.rank==='A').length;
-
-        if(aceCount>=2){
-          if(Net.isOnline() && Pref.role==='host' && target===1){
-            G.aceQuery={kind:'ASIG',actor:pid,target,info:{rank:r,mode:act.mode}};
-sendSig({kind:'ACE_PROMPT', data:{kind:'ASIG', rank:r, mode:act.mode}});
-log(`Sigil ${r}: waiting for defender...`); return;
-          }
-          if(target===1 && Pref.mode==='solo'){
-            spendNAces(target,2); log(`Sigil blocked by 2 Aces → Sigil discarded.`); toast(`<div>🛡️ Sigil blocked by 2 Aces</div>`); endTurn(); return;
-          }
-          if(target===0){
-            G.aceQuery={kind:'ASIG',actor:pid,target,info:{rank:r,mode:act.mode}};
-            $('acePrompt').textContent=`Opponent played ${r}. Discard 2 Aces to block?`; openAceDrawer(); return;
-          }
-        }
-
-                if(act.mode==='points'){
-          const add=(r==='J'?1:r==='Q'?2:3);
-          G.players[pid].score+=add; bumpScore(pid);
-if (checkWinAfter(pid)) return;
-log(`${pid===0?'P1':'P2'} played ${r} [${cardLabel(s)}] → +${add}.`);
-        } else {
-          const drawN=(r==='K'?2:1);
-          draw(pid,drawN);
-          log(`${pid===0?'P1':'P2'} played ${r} [${cardLabel(s)}] → draw ${drawN}.`);
-        }
-
         if (pid===0){ Telemetry.player.sigils++; markPlayerTurn('sigil'); }
-        
-        G.selected.clear(); endTurn(); return;
+        G.selected.clear();
+        if (r==='J' || r==='K'){
+          const add = r==='J' ? RULES.knightPts : RULES.kingPts;
+          G.players[pid].score+=add; bumpScore(pid);
+          log(`${pl(pid)} played ${r==='J'?'Knight':'King'} [${cardLabel(s)}] → +${add}.`);
+          return endTurn();
+        }
+        // Queen
+        if (RULES.queenPts){ G.players[pid].score+=RULES.queenPts; bumpScore(pid); }
+        const top=[];
+        for (let i=0;i<RULES.queenLook;i++){ if(G.deck.length===0) recycleIfNeeded(); if(G.deck.length===0) break; top.push(G.deck.pop()); }
+        const take=Math.min(RULES.queenTake, top.length);
+        const finishQueen=(ids)=>{
+          const keep=top.filter(c=>ids.includes(c.id)), rest=top.filter(c=>!ids.includes(c.id));
+          G.players[pid].hand.push(...keep);
+          G.deck.unshift(...rest);   // bottom of the draw pile
+          log(`${pl(pid)} played Queen [${cardLabel(s)}]${RULES.queenPts?` → +${RULES.queenPts}`:''}, kept ${keep.length} of the top ${top.length}.`);
+          endTurn();
+        };
+        if (take===0) return finishQueen([]);
+        if (pid===myPid()){
+          render();
+          const ask=()=> openPick({ title:'Queen', hint:`Keep ${take}. The rest go to the bottom of the draw pile.`, cards:top, need:take, cancellable:false,
+            onConfirm:finishQueen, onCancel:()=>setTimeout(ask,50) });
+          return ask();
+        }
+        return finishQueen(aiQueenPick(pid, top, take));
       }
 
-      case 'DISCARD': {
-        const c=discardFromHandById(pid,act.cardId);
-        if(!c){ log('Invalid discard.'); return }
-        G.players[pid].score+=1; bumpScore(pid);
-        log(`${pid===0?'P1':'P2'} discarded ${c ? (c.rank + (c.suit||'')) : '—'} for +1.`);
-
-if (pid===0){ Telemetry.player.discards++; markPlayerTurn('discard'); }
-        
-        if (checkWinAfter(pid)) return;
-        G.selected.clear(); endTurn(); return;
+      case 'CYCLE': {
+        const ids=(act.ids||[]).slice(0,2);
+        const out=removeFromHandByIds(pid, ids);
+        G.discard.push(...out);
+        draw(pid, out.length);
+        log(out.length ? `${pl(pid)} cycled ${out.length} card${out.length>1?'s':''}.` : `${pl(pid)} passed.`);
+        if (pid===0){ Telemetry.player.discards++; markPlayerTurn('discard'); }
+        G.selected.clear(); return endTurn();
       }
     }
   }
-
   function aceResolveNoUse(kind,actor,target,info){
-      // If the human (target===0) did not use an Ace when prompted/possible, lower belief.
-  if (target === 0) believeMissedChance();
-    if(kind==='A7'){
-  const th=G.players[target].hand;
-  if(th.length>0){ 
-    const j=rnd(th.length); 
-    const c=th.splice(j,1)[0]; 
-    G.players[actor].hand.push(c); 
-    log('7: stole a random card.'); 
-    toast('<div>7 resolved: stole a random card</div>');
-    actionBanner('🎯 7 Resolved', 'Stole a random card');
-  } else {
-    log('7: defender had no cards.');
-    actionBanner('🎯 7 Resolved', 'No cards to steal');
-  }
-  return endTurn();
-}
-    if(kind==='A9'){
-  const th=G.players[target].hand;
-  if(th.length>0){ 
-    const j=rnd(th.length); 
-    const c=th.splice(j,1)[0]; 
-    G.players[actor].hand.push(c); 
-    log('9: swapped one card.'); 
-    toast('<div>9 resolved: swapped one card</div>');
-    actionBanner('🎯 9 Resolved', 'Swapped one card');
-  } else {
-    log('9: defender had no cards.');
-    actionBanner('🎯 9 Resolved', 'No cards to take');
-  }
-  if (info && info.give) G.players[target].hand.push(info.give);
-  return endTurn();
-}
-    if(kind==='ASIG'){
-      const {rank,mode}=info||{};
-       if(mode==='points'){
-        const add=(rank==='J'?1:rank==='Q'?2:3);
-        G.players[actor].score+=add; bumpScore(actor);
-        log(`${actor===0?'P1':'P2'} played ${rank} [—] → +${add}.`);
-      } else {
-        const drawN=(rank==='K'?2:1);
-        draw(actor,drawN);
-        log(`${actor===0?'P1':'P2'} played ${rank} [—] → draw ${drawN}.`);
+    if (target === 0) believeMissedChance();
+    if (kind==='A7'){
+      const th=G.players[target].hand;
+      const after=()=>{ if (RULES.sevenDraw) draw(actor, RULES.sevenDraw); endTurn(); };
+      if (!th.length){ log('7: defender had no cards.'); return after(); }
+      const takeOne=(id)=>{
+        const c=takeFromHandById(target,id); if(c) G.players[actor].hand.push(c);
+        log(`7: ${pl(actor)} took a card of their choice${RULES.sevenDraw?' and drew 1 from the pile':''}.`);
+        actionBanner('🎯 7 Resolved', 'Took a card');
+        after();
+      };
+      if (actor===myPid()){
+        render();
+        const ask=()=> openPick({ title:'Steal', hint:'Take 1 card from your opponent’s hand.', cards:th.slice(), need:1, cancellable:false,
+          onConfirm:(ids)=>takeOne(ids[0]), onCancel:()=>setTimeout(ask,50) });
+        return ask();
       }
-
-      if (actor === 0){ Telemetry.player.sigils++; markPlayerTurn('sigil'); }
-      
-      if (checkWinAfter(actor)) return;
+      return takeOne(aiPickSteal(actor, th).id);
+    }
+    if (kind==='ASWORD'){
+      const th=G.players[target].hand;
+      if (th.length){ const c=th.splice(rnd(th.length),1)[0]; G.players[actor].hand.push(c); log(`Swords: ${pl(actor)} stole a random card.`); }
+      else log('Swords: no card to steal.');
       return endTurn();
     }
+    if (kind==='APENT'){
+      const n=Math.min(2, G.players[target].score);
+      G.players[target].score-=n; G.players[actor].score+=n; bumpScore(actor);
+      log(`Pentacles: ${pl(actor)} took ${n} point${n===1?'':'s'}.`);
+      return endTurn();
+    }
+    return endTurn();
   }
 
+  const ACE_TXT = { A7:'Opponent played a 7 to take a card of their choice. Discard an Ace to block it?',
+                    ASWORD:'Opponent’s Swords bonus will steal a random card. Discard an Ace to block it?',
+                    APENT:'Opponent’s Pentacles bonus will take 2 of your points. Discard an Ace to block it?' };
   function queryAce(kind,actor,target,info){
-    if(Net.isOnline() && Pref.role==='host' && target===1){
+    if (!haveNAces(target,1)) return aceResolveNoUse(kind,actor,target,info);
+    if (target===myPid()){
       G.aceQuery={kind,actor,target,info};
-      sendSig({kind:'ACE_PROMPT', data:{kind,actor,target,info}});
-      log('Waiting for defender...'); return;
-    }
-    if(target===0){
-      if((kind==='A7'||kind==='A9') && !haveNAces(target,1)) return aceResolveNoUse(kind,actor,target,info);
-      if(kind==='ASIG' && !haveNAces(target,2)) return aceResolveNoUse(kind,actor,target,info);
-      G.aceQuery={kind,actor,target,info};
-      $('acePrompt').textContent=
-        kind==='A7'?"Use an Ace to try to block 7? (d6: 4–6 blocks + counter)":
-        kind==='A9'?"Use an Ace to try to block 9? (d6: 4–6 blocks + counter)":
-        'Use 2 Aces to auto-block the Sigil?';
+      $('acePrompt').textContent = ACE_TXT[kind] || 'Block with an Ace?';
       openAceDrawer(); return;
     }
-    if(Pref.mode==='solo' && target===1){
-      const use=aiWantsAce(target);
-      if(!use) return aceResolveNoUse(kind,actor,target,info);
-      const roll=1+Math.floor(Math.random()*6);
-      if(roll<=3){ 
-  log(`Ace block (d6=${roll}) → FAIL.`);
-  toast(`<div>🂱 Ace roll <span class='die'>${roll}</span> → fail</div>`);
-  actionBanner('🂱 Ace Block Failed');
-  return aceResolveNoUse(kind,actor,target,info);
-}
-      else { 
-  spendNAces(target,1); 
-  G.players[target].score+=1; 
-  bumpScore(target); 
-  if (kind === 'A9' && info && info.give) { G.discard.push(info.give); }
-  log(`Ace block (d6=${roll}) → BLOCKED +1.`);
-  toast(`<div>🛡️ Ace roll <span class='die'>${roll}</span> → block +1</div>`);
-  actionBanner('🛡️ Ace Blocked', '+1 point');
-  return endTurn();
-}
+    if (aiWantsAce(target, kind)){
+      spendNAces(target,1);
+      log(`${pl(target)} blocked it with an Ace.`);
+      toast(`<div>🛡️ Blocked by an Ace</div>`);
+      actionBanner('🛡️ Ace Blocked');
+      return endTurn();
     }
+    return aceResolveNoUse(kind,actor,target,info);
   }
 // --- Ace selection helpers ---
 // Store the user’s current selection when the Ace drawer is open
@@ -2065,335 +1998,162 @@ function spendChosenAces(pid, chosenIds){
   }
   function haveNAces(pid,n){ return G.players[pid].hand.filter(c=>c.rank==='A').length>=n }
 
-  // === AI ===
-  function aiFind(pid,rank){ return G.players[pid].hand.find(c=>c.rank===rank) }
-  function aiPickSigil(pid){
-  const h = G.players[pid].hand;
-  const s = h.find(c => isJQK(c.rank));
-  if (!s) return null;
-
-  const me = G.players[pid], opp = G.players[1-pid];
-  const need = 60 - me.score;
-  const gain = (s.rank==='J'?1:s.rank==='Q'?2:3);
-  const lethal = (gain >= need);
-
-  // If we believe the human likely has 2 Aces, prefer draw unless lethal
-  if (!lethal && Belief.pAceTwo > 0.5){
-    return { id:s.id, rank:s.rank, mode:'draw' };
+  // === AI (policy trained by self-play in the Arcana v1.2 simulator) ===
+  const AI_EXPERT = {"cardv": 1.534069970190425, "w_same": 1.2249328030405107, "w_near": 1.8638399973731241, "w_ace": 0.4605406359386194, "w_action": -0.6592416269012475, "w_court": 0.3, "w_page": 3.0, "size": 0.15, "hold_pair": 2.5, "hold_tp": 0.0, "hold_set3": 1.4093019592061722, "hold_run3": 0.0, "hold_upto": 7, "six": 1.0493199818744252, "seven": 1.170533035352172, "nine": 1.0, "cycle": 0.9, "sig_pts": 1.0, "sig_draw": 0.9164620767015637, "queen": 1.750552838735735, "b_w": 1.0, "b_c": 1.749239905840361, "b_s": 1.0, "b_p": 0.8744586974612638, "dead": 1.0, "race": 10, "mkt": 1.0, "w_ext": 0.8, "ext_b": 0.0};
+  const AI_NORMAL = {"cardv": 1.2, "w_same": 1.4, "w_near": 0.8, "w_ace": 1.0, "w_action": 0.4, "w_court": 0.3, "w_page": 3.0, "size": 0.15, "hold_pair": 2.5, "hold_tp": 0.0, "hold_set3": 0.0, "hold_run3": 0.0, "hold_upto": 8, "six": 1.0, "seven": 1.0, "nine": 1.0, "cycle": 0.9, "sig_pts": 1.0, "sig_draw": 1.0, "queen": 1.6, "b_w": 1.0, "b_c": 1.0, "b_s": 1.0, "b_p": 1.0, "dead": 1.0, "race": 10, "mkt": 1.0, "w_ext": 0.8, "ext_b": 0.0};
+  function aiParams(){
+    if (Pref.ai==='easy')   return Object.assign({}, AI_NORMAL, {hold_pair:0, dead:0, size:0});
+    if (Pref.ai==='normal') return AI_NORMAL;
+    return AI_EXPERT;
   }
-
-  const oppHandBig = G.players[1-pid].hand.length >= 6;
-  const playerBlocksOften = Telemetry.player.blocksByAce >= 2;
-
-  // risk: if opp likely to autoblock (big hand / has been blocking), prefer draw when not lethal
-  const risky = oppHandBig || playerBlocksOften;
-
-  // prefer draw when our hand is thin or risk is high; K draws 2 so extra nice when low
-  const wantDraw = (h.length <= 4) || risky || (s.rank==='K' && h.length<=6);
-
-  return { id:s.id, rank:s.rank, mode: (lethal ? 'points' : (wantDraw ? 'draw' : 'points')) };
-}
-  function aiPickTrash(pid){
-  const h = G.players[pid].hand.slice();
-  const me = G.players[pid], opp = G.players[1-pid];
-  const expert = (Pref.ai === 'expert');
-  const weAreBehind = me.score < opp.score;
-
-  function clusterScore(c){
-    if (isPage(c)) return 5.5;                          // keep pages
-    if (c.rank === 'A') return 5.2;                     // keep aces (defense / counter / sigil autoblock)
-    if (isJQK(c.rank)) return 4.8;                      // keep sigils
-    if (c.rank==='6'||c.rank==='7'||c.rank==='9') return 4.4; // actions = tactical
-
-    // set potential
-    const same = h.filter(x => !isPage(x) && x.rank === c.rank).length;
-    // run potential (neighbors in suit)
-    const v = RVAL(c.rank);
-    const near = h.filter(x => !isPage(x) && x.suit===c.suit && Math.abs(RVAL(x.rank)-v)===1).length;
-    // suit cluster (help suit bonuses later)
-    const suitCount = h.filter(x => !isPage(x) && x.suit===c.suit).length;
-
-    let s = 0.0;
-    s += (same>=3 ? 3.4 : same===2 ? 2.4 : same===1 ? 1.2 : 0.2);
-    s += (near>=2 ? 2.6 : near===1 ? 1.4 : 0.0);
-    s += (suitCount>=3 ? 0.8 : 0.0);                     // small nudge to keep clusters
-    return s;
+  function aiSeen(pid){
+    const m=new Map();
+    const add=c=>{ if(isPage(c)) return; const k=c.rank+c.suit; m.set(k,(m.get(k)||0)+1); };
+    G.players[pid].hand.forEach(add); G.discard.forEach(add); return m;
   }
-
-  // Lower score = better trash
-  h.sort((a,b)=> clusterScore(a) - clusterScore(b));
-
-  let cand = h[0];
-
-  // EXPERT safeguards: if behind, don't discard 7/9/6 unless nothing else
-  if (expert && weAreBehind){
-    const safer = h.find(c => !(c.rank==='7'||c.rank==='9'||c.rank==='6'||isJQK(c.rank)||c.rank==='A'||isPage(c)));
-    if (safer) cand = safer;
+  function aiKeep(c, hand, P, seen){
+    if (isPage(c)) return P.w_page;
+    const r=RVAL(c.rank); let v=0.3;
+    const same=hand.filter(x=>!isPage(x)&&x.rank===c.rank&&x.id!==c.id).length;
+    if (same){
+      let live=0; SUITS.forEach(s=>{ live+=2-(seen.get(c.rank+s)||0); });
+      v+=P.w_same*Math.min(same,3)*(live>0?1:(1-P.dead));
+    }
+    let near=0;
+    hand.forEach(x=>{
+      if (isPage(x)||x.id===c.id||x.suit!==c.suit) return;
+      const d=Math.abs(RVAL(x.rank)-r);
+      if (d>0 && d<=2){
+        let live=true;
+        if (d===2){ const mid=Math.min(RVAL(x.rank),r)+1; live=(2-(seen.get(RANKS[mid-1]+c.suit)||0))>0; }
+        near += live ? 1 : (1-P.dead);
+      }
+    });
+    v+=P.w_near*Math.min(near,3);
+    if (c.rank==='A') v+=P.w_ace;
+    if (c.rank==='6'||c.rank==='7'||c.rank==='9') v+=P.w_action;
+    if (isJQK(c.rank)) v+=P.w_court;
+    const pid=(G.aiFor!=null)?G.aiFor:G.turn;
+    if (P.w_ext && G.table && G.table[pid] && G.table[pid].length && !hand.__noExt){
+      let bestD=0;
+      G.table[pid].forEach((t,ti)=>{ const r=validateAddOn(pid,ti,[c]); if(r.valid && r.delta>bestD) bestD=r.delta; });
+      v+=P.w_ext*bestD;
+    }
+    return v;
   }
-
-  return cand;
-}
-  function aiChooseGive(pid, nineId){
-  const pool = G.players[pid].hand.filter(c => c.id !== nineId).slice();
-  // rank by "keep value" (lower is worse → choose first)
-  function keepValue(c){
-    if (isPage(c)) return 100;
-    if (c.rank==='A') return 90;
-    if (c.rank==='K') return 80;
-    if (c.rank==='Q') return 75;
-    if (c.rank==='J') return 70;
-    if (c.rank==='9') return 60;
-    if (c.rank==='7') return 55;
-    if (c.rank==='6') return 50;
-
-    // synergy fallback
-    const v = RVAL(c.rank);
-    const same = pool.filter(x => !isPage(x) && x.rank===c.rank).length;
-    const near = pool.filter(x => !isPage(x) && x.suit===c.suit && Math.abs(RVAL(x.rank)-v)===1).length;
-    return v - 0.8*same - 0.6*near;
-  }
-  pool.sort((a,b)=> keepValue(a) - keepValue(b));
-  return pool[0] ? pool[0].id : undefined;
-}
-  function aiWantsAce(pid){
-  // Should AI spend an Ace to block 7/9? (For Sigil autoblock, separate rule in query)
-  const me = G.players[pid], opp = G.players[1-pid];
-  const expert = (Pref.ai === 'expert');
-
-  const myAces = me.hand.filter(c=>c.rank==='A').length;
-  if (myAces === 0) return false;
-
-  const myTo60  = 60 - me.score;
-  const oppTo60 = 60 - opp.score;
-  const weAreBehind = me.score < opp.score;
-
-  // Baseline tendencies by difficulty
-  if (!expert){
-    if (Pref.ai === 'easy')  return Math.random() < 0.35;
-    if (Pref.ai === 'hard')  return Math.random() < 0.8 || myTo60<=5 || oppTo60<=5 || me.hand.length>=5;
-    // normal
-    return Math.random() < 0.6 || myTo60<=5 || oppTo60<=5;
-  }
-
-  // Expert:
-  // Spend if blocking prevents lethal swing or when behind and hand is healthy.
-  if (oppTo60 <= 4) return true;              // they’re about to win → block
-  if (weAreBehind && me.hand.length >= 5) return true;   // we need the tempo
-  if (myTo60 <= 4) return false;              // save for our own finish or sigil autoblock
-  // If we have 2+ Aces, more liberal
-  if (myAces >= 2) return true;
-
-  // Slight randomness to avoid total predictability
-  return Math.random() < 0.55;
-}
+  const AI_BONUS = {WANDS:6, CUPS:3, SWORDS:2.2, PENTACLES:4};
+  function aiBonusVal(b,P){ if(!b) return 0; return AI_BONUS[b]*({WANDS:P.b_w,CUPS:P.b_c,SWORDS:P.b_s,PENTACLES:P.b_p}[b]); }
   function combos(arr,k,cap=9999){
     const out=[]; const n=arr.length;
     const rec=(start,take,buf)=>{ if(out.length>=cap) return; if(take===0){ out.push(buf.slice()); return } for(let i=start;i<=n-take;i++){ buf.push(arr[i]); rec(i+1,take-1,buf); buf.pop(); if(out.length>=cap) return } };
     rec(0,k,[]); return out;
   }
-  function aiBestConstruct(pid){
-  const hand = G.players[pid].hand;
-  let best = null, bestScore = -1e9;
-
-  const ids = hand.map(c => c.id);
-  const me  = G.players[pid];
-  const opp = G.players[1 - pid];
-  const myTo60  = 60 - me.score;
-  const oppTo60 = 60 - opp.score;
-  const behind  = me.score < opp.score;
-  const expert  = (Pref.ai === 'expert');
-
-  // EXPERT: search more combinations (still safe in-browser)
-  const cap = (
-    Pref.ai === 'easy'   ? 120   :
-    Pref.ai === 'normal' ? 250   :
-    Pref.ai === 'hard'   ? 2000  :
-    /* expert */           12000
-  );
-
-  // phase weights
-  const W = {
-    // base
-    pts: 1.0,
-    size: expert ? 0.25 : 0.10,            // prefer bigger melds a bit
-    usePage: expert ? -1.2 : -0.6,         // pages used inside melds hurt
-    burnPower: expert ? -1.0 : -0.3,       // burning A/6/7/9/J/Q/K inside a construct is costly
-    // suit bonuses
-    hearts: expert ? 2.2 : 0.7,
-    diamonds: expert ? 4.8 : 1.0,
-    spades: expert ? 3.0 : 0.8,
-    clubs: expert ? 6.5 : 1.6,
-    // phase sensitive
-    lethal: 9.0,                            // any construct that wins
-    catchUp: behind ? 1.6 : 0.0,            // more value if behind
-    nearWin: (myTo60 <= 8) ? 1.4 : 0.0,     // prioritize quick scoring when close
-    oppClose: (oppTo60 <= 8) ? -0.4 : 0.0   // mild penalty vs slow lines when opp is close
-  };
-
-  function cardIsPower(c){
-    return isPage(c) || c.rank==='A' || isJQK(c.rank) || c.rank==='6' || c.rank==='7' || c.rank==='9';
-  }
-
-  for (let len = Math.min(7, hand.length); len >= 2; len--){
-    const comb = combos(ids, len, cap);
-    for (const set of comb){
-      const cards = hand.filter(c => set.includes(c.id));
-      const check = validateConstruct(cards);
-      if (!check.valid) continue;
-
-      // base score = raw points
-      let s = W.pts * check.points;
-
-      // suit bonus shaping
-      if (check.suitBonus === 'HEARTS')   s += W.hearts;
-      if (check.suitBonus === 'DIAMONDS') s += W.diamonds;
-      if (check.suitBonus === 'SPADES')   s += W.spades;
-      if (check.suitBonus === 'CLUBS')    s += W.clubs;
-
-      // size encouragement
-      s += W.size * cards.length;
-
-      // penalties for using jokers or power cards in the meld
-      const usesPage  = cards.some(isPage);
-      const usesPower = cards.some(cardIsPower);
-      if (usesPage)  s += W.usePage * (check.jokersUsed || 1);
-      if (usesPower) s += W.burnPower;
-
-      // phase tweaks
-      if (me.score + check.points >= 60) s += W.lethal;
-      s += W.catchUp + W.nearWin + W.oppClose;
-
-      // EXPERT: prefer club-chaining if we still have stuff to do next turn
-      if (expert && check.suitBonus === 'CLUBS' && (G.turn === pid) && (G.clubChain < 2)){
-        // reward more when we keep at least 1 action/sigil/ace in hand
-        const rest = hand.filter(c => !set.includes(c.id));
-        const hasTempo = rest.some(c => c.rank==='6' || c.rank==='7' || c.rank==='9' || isJQK(c.rank) || c.rank==='A');
-        if (hasTempo) s += 2.8;
-      }
-
-      // Ensure page-cost feasibility (already in your code)
-      let extras = [];
-      if (check.jokersUsed > 0 && check.kind !== 'PAGE_ONLY'){
-        const excl = new Set(set);
-        const pool = hand.filter(c => !excl.has(c.id) && !isPage(c));
-        pool.sort((a,b)=>RVAL(a.rank)-RVAL(b.rank));
-        if (pool.length >= check.jokersUsed){
-          extras = pool.slice(0, check.jokersUsed).map(c=>c.id);
-        } else {
-          continue;
+  function aiChoose(pid){
+    const P=aiParams(), h=G.players[pid].hand, CARDV=P.cardv, seen=aiSeen(pid);
+    const kp=new Map(h.map(c=>[c.id, aiKeep(c,h,P,seen)]));
+    const need=RULES.target-G.players[pid].score, oppNeed=RULES.target-G.players[1-pid].score;
+    const racing=Math.min(need,oppNeed)<=P.race;
+    const opts=[];
+    const ids=h.map(c=>c.id);
+    for (let k=2;k<=Math.min(7,h.length);k++){
+      for (const set of combos(ids,k,3000)){
+        const cards=h.filter(c=>set.includes(c.id));
+        const chk=validateConstruct(cards);
+        if (!chk.valid) continue;
+        let v=chk.points + aiBonusVal(chk.suitBonus,P) + P.size*cards.length;
+        if (chk.points>=need) v+=100;
+        if (!racing && h.length<P.hold_upto){
+          if (chk.kind==='PAIR') v-=P.hold_pair;
+          else if (chk.kind==='TRUE_PAIR') v-=P.hold_tp;
+          else if (chk.kind==='SET' && cards.length===3) v-=P.hold_set3;
+          else if (chk.kind==='RUN' && cards.length===3) v-=P.hold_run3;
         }
-      }
-
-      if (s > bestScore){
-        bestScore = s;
-        best = { ids: set.slice(), info: check, extras };
+        opts.push({v, act:{type:'CONSTRUCT',pid,ids:set,extras:[]}});
       }
     }
-    if (best) break; // take the best of the longest size first
+    for (const c of h){
+      const k=kp.get(c.id);
+      if (c.rank==='6') opts.push({v:P.six*RULES.sixDraw*CARDV-k+0.4, act:{type:'ACTION_6',pid,cardId:c.id}});
+      else if (c.rank==='7' && G.players[1-pid].hand.length) opts.push({v:P.seven*((1.6*CARDV+0.8)+CARDV*RULES.sevenDraw)*0.75-k+0.4, act:{type:'ACTION_7',pid,cardId:c.id}});
+      else if (c.rank==='9' && G.discard.length){
+        const best=Math.max(...G.discard.map(y=>aiKeep(y,[...h,y],P,seen)));
+        opts.push({v:P.nine*best-k+0.4, act:{type:'ACTION_9',pid,cardId:c.id}});
+      }
+      if (c.rank==='J' || c.rank==='K'){
+        const pt = c.rank==='J' ? RULES.knightPts : RULES.kingPts;
+        opts.push({v:(pt>=need?100+pt:0) + P.sig_pts*pt*(racing?1.5:1)-k, act:{type:'SIGIL',pid,rank:c.rank,cardId:c.id}});
+      }
+      if (c.rank==='Q'){
+        const v = P.queen*2*CARDV*(1+0.1*(RULES.queenLook-3)) + RULES.queenPts - k + (RULES.queenPts>=need && RULES.queenPts>0 ? 100 : 0);
+        opts.push({v, act:{type:'SIGIL',pid,rank:'Q',cardId:c.id}});
+      }
+    }
+    (G.table[pid]||[]).forEach((t,ti)=>{
+      if (t.kind==='PAGE_ONLY') return;
+      const singles=h.map(c=>[c]);
+      const pairs=combos(h,2,400);
+      singles.concat(pairs).forEach(add=>{
+        const r=validateAddOn(pid,ti,add); if(!r.valid) return;
+        const v=r.delta + P.size*add.length + (r.delta>=need?100:0) + (P.ext_b||0);
+        opts.push({v, act:{type:'EXTEND',pid,ti,ids:add.map(c=>c.id)}});
+      });
+    });
+    const low=h.slice().sort((a,b)=>kp.get(a.id)-kp.get(b.id));
+    if (low.length>=1) opts.push({v:P.cycle*CARDV-kp.get(low[0].id), act:{type:'CYCLE',pid,ids:[low[0].id]}});
+    if (low.length>=2) opts.push({v:P.cycle*2*CARDV-kp.get(low[0].id)-kp.get(low[1].id), act:{type:'CYCLE',pid,ids:[low[0].id,low[1].id]}});
+    opts.push({v:-0.5, act:{type:'CYCLE',pid,ids:[]}});
+    opts.sort((a,b)=>b.v-a.v);
+    return opts[0].act;
   }
-  return best;
-}
-function gameHeat(){
-  const me = G.players[1];
-  const opp = G.players[0];
-  const to60 = (p)=>60 - p.score;
-  let h = 0;
-  // if opponent is closer to 60, urgency ↑
-  h += (to60(opp) - to60(me)) * 0.5;
-  // if deck is getting thin, urgency ↑
-  if (G.deck.length < 12) h += 1;
-  // if we have a club chain running, urgency ↑
-  if (G.clubChain > 0) h += 1;
-  return h; // negative = we’re ahead, positive = we need tempo
-}
-    function aiTakeTurn(){
-  if (!G.started || G.turn !== 1) return;
-  const pid=1, me=G.players[1], opp=G.players[0];
-  const myTo60  = 60 - me.score;
-  const oppTo60 = 60 - opp.score;
-  const handLen = me.hand.length;
-  const expert  = (Pref.ai === 'expert');
-const heat = gameHeat();
-  const best = aiBestConstruct(pid);
-  const sig  = aiPickSigil(pid);
-  const a7   = aiFind(pid,'7');
-  const a9   = aiFind(pid,'9');
-  const a6   = aiFind(pid,'6');
-
-  // telemetry reads
-  const playerIsBuilder =
-    (Telemetry.turnsSincePlayerAction >= 2) ||
-    (Telemetry.player.constructs > (Telemetry.player.actions + Telemetry.player.sigils));
-  const playerBlocksOften = Telemetry.player.blocksByAce >= 2;
-
-  // 0) Lethal first
-  if (best && me.score + best.info.points >= 60){
-    applyAction({type:'CONSTRUCT', pid, ids:best.ids, extras:best.extras||[], info:best.info});
-    return;
+  function aiPickSteal(pid, fromHand){
+    const P=aiParams(), seen=aiSeen(pid), h=G.players[pid].hand;
+    return fromHand.slice().sort((a,b)=>aiKeep(b,[...h,b],P,seen)-aiKeep(a,[...h,a],P,seen))[0];
   }
-  if (sig){
-    const gain = (sig.rank==='J'?1:sig.rank==='Q'?2:3);
-    if (me.score + gain >= 60){
-      applyAction({type:'SIGIL', pid, rank:sig.rank, cardId:sig.id, mode:sig.mode});
-      return;
+  function aiPickSalvage(pid){
+    const P=aiParams(), seen=aiSeen(pid), h=G.players[pid].hand;
+    return G.discard.slice().sort((a,b)=>aiKeep(b,[...h,b],P,seen)-aiKeep(a,[...h,a],P,seen))[0];
+  }
+  function aiQueenPick(pid, top, n){
+    const P=aiParams(), seen=aiSeen(pid), h=G.players[pid].hand;
+    return top.slice().sort((a,b)=>aiKeep(b,[...h,b],P,seen)-aiKeep(a,[...h,a],P,seen)).slice(0,n).map(c=>c.id);
+  }
+  function aiDiscardDown(pid, n){
+    const P=aiParams();
+    for (let i=0;i<n;i++){
+      const h=G.players[pid].hand, seen=aiSeen(pid);
+      const worst=h.slice().sort((a,b)=>aiKeep(a,h,P,seen)-aiKeep(b,h,P,seen))[0];
+      discardFromHandById(pid, worst.id);
     }
   }
-
-  // 1) Opponent close to winning → disrupt (7/9) before value
-  if (expert && oppTo60 <= 8){
-    if (a7){ applyAction({type:'ACTION_7', pid, cardId:a7.id}); return; }
-    if (a9){ const giveId = aiChooseGive(pid, a9.id); applyAction({type:'ACTION_9', pid, cardId:a9.id, giveId}); return; }
+  function aiDraw(pid){
+    const P=aiParams();
+    let guard=0;
+    while (G.drawLeft>0 && drawSourcesLeft() && guard++<6){
+      const h=G.players[pid].hand, seen=aiSeen(pid);
+      const cands=[]; G.market.forEach(c=>cands.push(['m',c])); if(G.discard.length) cands.push(['d',G.discard[G.discard.length-1]]);
+      let pick=null;
+      if (Pref.ai==='easy' && G.aiFor==null){
+        const r=rnd(cands.length+1); pick = r<cands.length ? cands[r] : null;
+      } else if (cands.length){
+        G.aiFor=pid;
+        const sc=cands.map(([src,c])=>[aiKeep(c,[...h,c],P,seen),src,c]);
+        G.aiFor=null;
+        sc.sort((a,b)=>b[0]-a[0]);
+        if (sc[0][0] > (P.mkt||1)*P.cardv) pick=[sc[0][1], sc[0][2]];
+      }
+      const ok = pick ? takeDraw(pid, pick[0], pick[1].id) : takeDraw(pid, 'p');
+      if (!ok){ if (pick) continue; G.drawLeft=0; break; }
+    }
+    G.drawLeft=0;
   }
-
-  // 2) High-value construct (threshold depends on phase)
-  if (best){
-  const pts = best.info.points;
-  let threshold = expert ? (myTo60 <= 12 ? 9 : 11) : 7;
-
-  // if heat is high (we’re under pressure), lower threshold so bot plays constructs sooner
-  if (expert && heat > 1) threshold -= 2;
-
-  if (pts >= threshold){
-    applyAction({type:'CONSTRUCT', pid, ids:best.ids, extras:best.extras||[], info:best.info});
-    return;
+  function aiWantsAce(pid, kind){
+    if (Pref.ai==='easy') return Math.random()<0.5;
+    return true;
   }
-}
-
-  // 3) If player is “builder”, push disruption even if not behind
-  if (expert && playerIsBuilder){
-    if (a9){ const giveId = aiChooseGive(pid, a9.id); applyAction({type:'ACTION_9', pid, cardId:a9.id, giveId}); return; }
-    if (a7){ applyAction({type:'ACTION_7', pid, cardId:a7.id}); return; }
+  function aiTakeTurn(){
+    if (!G.started || G.turn !== 1) return;
+    applyAction(aiChoose(1));
   }
-
-  // 4) If behind, use 7 to pressure; if not, look to sigils
-  const weAreBehind = me.score < opp.score;
-  if (expert && weAreBehind && a7){
-    applyAction({type:'ACTION_7', pid, cardId:a7.id}); return;
-  }
-
-  // 5) Sigil with mode chosen by aiPickSigil
-  if (sig){
-    // If opponent blocks often & hand is tiny, bias draw again
-    const forceDraw = playerBlocksOften && handLen <= 4;
-    applyAction({type:'SIGIL', pid, rank:sig.rank, cardId:sig.id, mode: (forceDraw ? 'draw' : sig.mode)});
-    return;
-  }
-
-  // 6) Gas up when thin
-  if (a6 && handLen <= (expert ? 6 : 5)){
-    applyAction({type:'ACTION_6', pid, cardId:a6.id}); return;
-  }
-
-  // 7) Any decent construct now
-  if (best){
-    applyAction({type:'CONSTRUCT', pid, ids:best.ids, extras:best.extras||[], info:best.info});
-    return;
-  }
-
-  // 8) Fallback: discard
-  const toss = aiPickTrash(pid);
-  applyAction({type:'DISCARD', pid, cardId:toss.id});
-}
 
   // Online messages
   function onSignal(p){
@@ -2577,6 +2337,31 @@ return endTurn();
     userAction({type:'CONSTRUCT',pid,ids:baseIds,extras});
   };
 
+  // Generic card picker (7 steal, 9 salvage, Queen, hand limit)
+  function openPick(o){
+    const grid=$('pickGrid'); grid.innerHTML='';
+    $('pickTitle').textContent=o.title; $('pickHint').textContent=o.hint||'';
+    const chosen=new Set();
+    o.cards.forEach(c=>{
+      const n=cardNode(c,true);
+      n.onclick=()=>{
+        if(chosen.has(c.id)){ chosen.delete(c.id); n.classList.remove('selected'); }
+        else { if(chosen.size>=o.need) return; chosen.add(c.id); n.classList.add('selected'); }
+        $('pickConfirm').disabled=(chosen.size!==o.need);
+      };
+      grid.appendChild(n);
+    });
+    $('pickConfirm').disabled=(o.need>0);
+    $('pickCancel').style.display = (o.cancellable===false) ? 'none' : '';
+    let done=false;
+    $('pickConfirm').onclick=()=>{ if(chosen.size!==o.need) return; done=true; closeDrawer($('pickDrawer')); o.onConfirm([...chosen]); };
+    $('pickCancel').onclick=()=>{ done=true; closeDrawer($('pickDrawer')); if(o.onCancel) o.onCancel(); };
+    const dr=$('pickDrawer');
+    const watch=setInterval(()=>{ if(done){ clearInterval(watch); return; }
+      if(dr.getAttribute('aria-hidden')==='true'){ clearInterval(watch); done=true; if(o.onCancel) o.onCancel(); } }, 300);
+    openDrawer(dr);
+  }
+
   const giveDrawer=$('giveDrawer'), giveGrid=$('giveGrid'), giveCancel=$('giveCancel');
   function openGiveDrawer(nineCard){
     G.chooseGive={nineId:nineCard.id,actorPid:myPid()};
@@ -2592,7 +2377,7 @@ return endTurn();
 
   const aceDrawer=$('aceDrawer'), aceYes=$('aceYes'), aceNo=$('aceNo');
   function openAceDrawer(){
-  const need = (G.aceQuery && G.aceQuery.kind === 'ASIG') ? 2 : 1;
+  const need = 1;
   const aces = myAces();
   const picker  = $('acePickRow');
   const choices = $('aceChoices');
@@ -2655,7 +2440,7 @@ return endTurn();
 
   // Keep state fresh if focus changes while open
   aceDrawer.onfocusin = () => {
-    const needNow = (G.aceQuery && G.aceQuery.kind === 'ASIG') ? 2 : 1;
+    const needNow = 1;
     if (G.acePick && G.acePick.length === needNow) {
       $('aceYes').disabled = false;
     } else {
@@ -2680,103 +2465,16 @@ return endTurn();
   };
   aceYes.onclick = () => {
   if (!G.aceQuery) return closeAceDrawer();
-  const q = G.aceQuery;
-
-  if (q.kind === 'ASIG') {
-    // Need 2 Aces to autoblock a Sigil
-    if (haveNAces(myPid(), 2)) {
-      if (Pref.mode === 'online' && Pref.role === 'guest') {
-        closeAceDrawer();
-        sendSig({ kind: 'ACE_RESPONSE', use: true });
-        return;
-      }
-      if (G.acePick && G.acePick.length === 2) {
-        spendChosenAces(myPid(), G.acePick);
-      } else {
-        spendNAces(myPid(), 2);
-      }
-
-      log(`Sigil blocked by 2 Aces → Sigil discarded.`);
-      toast(`<div>🛡️ Sigil blocked by 2 Aces</div>`);
-      notePlayerAceBlockSuccess();
-      believeSawTwoAces();
-
-      closeAceDrawer();
-      G.aceQuery = null;
-      G.acePick = null;   // clear selection after successful autoblock
-      return endTurn();
-
-    } else {
-      // Optional tidy-up (in case a selection was made then hand changed)
-      G.acePick = null;
-      closeAceDrawer();
-      G.aceQuery = null;
-      return;
-    }
-  }
-
-  // 7/9 roll-block path (needs 1 Ace)
   if (!haveNAces(myPid(), 1)) { closeAceDrawer(); G.aceQuery = null; G.acePick = null; return; }
-
-  if (Pref.mode === 'online' && Pref.role === 'guest') {
-    closeAceDrawer();
-    sendSig({ kind: 'ACE_RESPONSE', use: true });
-    return;
-  }
-
-  const roll = 1 + Math.floor(Math.random() * 6);
-  if (roll <= 3) {
-    // FAIL → action proceeds
-    log(`Ace block (d6=${roll}) → FAIL.`);
-    toast(`<div>🂱 Ace roll <span class='die'>${roll}</span> → fail</div>`);
-    actionBanner('🂱 Ace Block Failed');
-
-    if (q.kind === 'A7') {
-      const th = G.players[q.target].hand;
-      if (th.length > 0) {
-        const j = rnd(th.length);
-        const c = th.splice(j, 1)[0];
-        G.players[q.actor].hand.push(c);
-        log(`7: stole a random card.`);
-      } else {
-        log('7: defender had no cards.');
-      }
-    } else { // A9
-      const th = G.players[q.target].hand;
-      if (th.length > 0) {
-        const j = rnd(th.length);
-        const c = th.splice(j, 1)[0];
-        G.players[q.actor].hand.push(c);
-        log('9: swapped one card.');
-      } else {
-        log('9: defender had no cards.');
-      }
-      if (q.info && q.info.give) { G.players[q.target].hand.push(q.info.give); }
-    }
-
-    closeAceDrawer(); G.aceQuery = null; G.acePick = null; return endTurn();
-  } else {
-    // SUCCESS → spend Ace, +1, (for 9: discard the give)
-    if (G.acePick && G.acePick.length === 1) {
-  spendChosenAces(myPid(), G.acePick);
-} else {
-  spendNAces(myPid(), 1);
-}
-    G.players[myPid()].score += 1;
-    bumpScore(myPid());
-    if (q.kind === 'A9' && q.info && q.info.give) G.discard.push(q.info.give);
-
-    log(`Ace block (d6=${roll}) → BLOCKED +1.`);
-toast(`<div>🛡️ Ace roll <span class='die'>${roll}</span> → block +1</div>`);
-actionBanner('🛡️ Ace Blocked', '+1 point');
-notePlayerAceBlockSuccess();
-believeSawOneAce();
-
-closeAceDrawer();
-G.aceQuery = null;
-G.acePick = null;   // clear selection on success, to match your other branches
-return endTurn();
-  }
+  if (G.acePick && G.acePick.length === 1) spendChosenAces(myPid(), G.acePick);
+  else spendNAces(myPid(), 1);
+  log('You blocked it with an Ace.');
+  toast(`<div>🛡️ Blocked</div>`);
+  actionBanner('🛡️ Ace Blocked');
+  notePlayerAceBlockSuccess();
+  believeSawOneAce();
+  closeAceDrawer(); G.aceQuery = null; G.acePick = null;
+  return endTurn();
 };
 
   // Sigil Drawer
@@ -2942,7 +2640,12 @@ function suitPulse(suit){
 
   if (c.rank === '6'){ userAction({type:'ACTION_6', pid:myPid(), cardId:c.id}); return; }
   if (c.rank === '7'){ userAction({type:'ACTION_7', pid:myPid(), cardId:c.id}); return; }
-  if (c.rank === '9'){ openGiveDrawer(c); return; }
+  if (c.rank === '9'){
+    if (!G.discard.length){ log('The discard pile is empty: nothing to salvage.'); return; }
+    openPick({ title:'Salvage', hint:'Take 1 card from the discard pile.', cards:G.discard.slice().reverse(), need:1, cancellable:true,
+      onConfirm:(ids)=> userAction({type:'ACTION_9', pid:myPid(), cardId:c.id, pickId:ids[0]}) });
+    return;
+  }
 }
 
   function playSelectedSigil(){
@@ -2956,13 +2659,16 @@ function suitPulse(suit){
   const inHand = G.players[myPid()].hand.some(x => x.id === c.id);
   if (!inHand){ G.selected.clear(); render(); log('That card moved. Re-select.'); return; }
 
-  openSigil(c);
+  userAction({type:'SIGIL', pid:myPid(), rank:c.rank, cardId:c.id});
 }
 
   function discardSelected(){
-    const c = selectedOne();
-    if (!c){ log('Select exactly one card to discard for +1.'); return; }
-    userAction({type:'DISCARD', pid:myPid(), cardId:c.id});
+    if (!G.started){ log('Game not started.'); return; }
+    if (G.turn !== myPid()){ log('Not your turn.'); return; }
+    const pid=myPid(), handIds=new Set(G.players[pid].hand.map(c=>c.id));
+    const ids=[...G.selected].filter(id=>handIds.has(id));
+    if (ids.length<1 || ids.length>2){ log('Select 1 or 2 cards to cycle (discard and draw that many).'); return; }
+    userAction({type:'CYCLE', pid, ids});
   }
 
   function wireButtons(){
@@ -2991,6 +2697,7 @@ function suitPulse(suit){
     
     };
     $('btnAction').onclick = playSelectedAction;
+    $('btnAddOn').onclick = addOnSelected;
     $('btnSigil').onclick  = playSelectedSigil;
     $('btnDiscard').onclick= discardSelected;
 
@@ -3002,6 +2709,7 @@ function suitPulse(suit){
       if (act) userAction(act);
     };
     $('mbAction').onclick = playSelectedAction;
+    $('mbAddOn').onclick = addOnSelected;
     $('mbSigil').onclick  = playSelectedSigil;
     $('mbDiscard').onclick= discardSelected;
 
@@ -3049,7 +2757,7 @@ if (copyBtn) {
   if (!loadState()) { /* no saved game */ }
   render();
 
-const TUTO_KEY = 'arcana_tutorial_seen_v1';
+const TUTO_KEY = 'arcana_tutorial_seen_v13';
 if (!localStorage.getItem(TUTO_KEY)) {
   setTimeout(()=> {
     openDrawer($('tutorialDrawer'));
