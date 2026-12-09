@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcana: a tarot strategy duel for 2 players</title>
+<meta name="description" content="Arcana is a 2-player strategy card game played with the minor arcana of two tarot decks. Learn it in 3 minutes, play free in your browser, read the full rules.">
+<meta property="og:title" content="Arcana: a tarot strategy duel">
+<meta property="og:description" content="Rummy rebuilt for tarot: every card is a building block or a spell. Play free in your browser.">
+<meta property="og:image" content="media/arcana-hero.jpg">
+<link rel="icon" href="../cards/back.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Working title: change the name in the <title>, <h1> and footer. */
+  :root{
+    --navy:#141a33; --navy2:#1d2546; --ink:#1c1d2b; --cream:#fbf7ee; --paper:#f3ead6;
+    --gold:#e7c98a; --gold-d:#7a5a1e; --line:#d8c8a4; --muted:#4a4a55;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.6;font-size:17px}
+  img,video{max-width:100%;display:block}
+  a{color:var(--gold-d)} a:hover{color:#5c4214}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:Cinzel,serif;line-height:1.15;margin:0 0 .5em}
+  h2{font-size:clamp(26px,4vw,36px);color:var(--navy)}
+  h3{font-size:19px;color:var(--gold-d);letter-spacing:.5px}
+  .serif{font-family:'Cormorant Garamond',serif}
+
+  /* hero */
+  .hero{background:var(--navy) url(media/arcana-hero.jpg) center 60%/cover no-repeat;position:relative;color:var(--paper)}
+  .hero::before{content:"";position:absolute;inset:0;background:rgba(12,16,34,.55)}
+  .hero .wrap{position:relative;padding-top:clamp(64px,12vw,140px);padding-bottom:clamp(56px,10vw,110px)}
+  .hero h1{font-size:clamp(52px,10vw,104px);letter-spacing:4px;color:var(--gold);margin:0}
+  .hero p.lead{font-family:'Cormorant Garamond',serif;font-size:clamp(23px,3.2vw,32px);font-weight:600;max-width:640px;margin:.3em 0 1.2em;line-height:1.25}
+  .btns{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+  .btn.gold{background:var(--gold);color:var(--navy)} .btn.gold:hover{background:#f2d9a3;color:var(--navy)}
+  .btn.ghost{border:2px solid var(--gold);color:var(--paper)} .btn.ghost:hover{background:rgba(231,201,138,.15);color:var(--paper)}
+
+  .facts{background:var(--paper);border-bottom:1px solid var(--line)}
+  .facts ul{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1080px}
+  .facts li{text-align:center;padding:16px 8px;border-left:1px solid var(--line)} .facts li:first-child{border-left:0}
+  .facts b{display:block;font-family:Cinzel,serif;font-size:24px;color:var(--navy)} .facts span{font-size:14px;color:var(--muted)}
+
+  section{padding:64px 0}
+  section.dark{background:var(--navy);color:var(--paper)} section.dark h2{color:var(--gold)} section.dark h3{color:var(--gold)}
+  .videos{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:24px;align-items:start}
+  .videos figure{margin:0} .videos figcaption{font-size:14px;color:#c8c3b4;margin-top:8px}
+  video{width:100%;border-radius:10px;background:#000}
+
+  .grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+  .card p{margin:0}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
+  .split img{border-radius:12px}
+  ol.steps{padding-left:22px;margin:0} ol.steps li{margin-bottom:10px}
+
+  .rules{max-width:780px}
+  .rules h3{margin-top:2em;font-size:21px}
+  .rules p,.rules li{font-size:16px}
+  .tbl{overflow-x:auto;margin:14px 0}
+  table{border-collapse:collapse;width:100%;font-size:15px;background:#fff}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{background:var(--paper);font-weight:600}
+  td.num{text-align:right;white-space:nowrap}
+  details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px 20px;margin-top:16px}
+  summary{cursor:pointer;font-family:Cinzel,serif;font-size:18px;color:var(--navy);padding:12px 0;min-height:44px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}
+  .stat{background:var(--navy2);border-radius:12px;padding:18px}
+  .stat b{display:block;font-family:Cinzel,serif;font-size:30px;color:var(--gold)}
+  .stat span{font-size:14px;color:#d9d3c3}
+  .note{font-size:14px;color:#c8c3b4}
+  footer{background:#0e1226;color:#c8c3b4;padding:36px 0;font-size:15px}
+  footer a{color:var(--gold)}
+
+  @media (max-width:760px){
+    body{font-size:16px}
+    .facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .facts li:nth-child(3){border-left:0}
+    .facts li:nth-child(n+3){border-top:1px solid var(--line)}
+    .videos,.split,.grid4{grid-template-columns:minmax(0,1fr)}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    section{padding:48px 0}
+    .hero::before{background:rgba(12,16,34,.7)}
+    .videos figure:last-child video{max-height:70vh;width:auto;margin:0 auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>ARCANA</h1>
+    <p class="lead">Rummy rebuilt for tarot: every card is a building block or a spell.</p>
+    <div class="btns">
+      <a class="btn gold" href="../">Play free in your browser</a>
+      <a class="btn ghost" href="#learn">Learn in 3 minutes</a>
+      <a class="btn ghost" href="#rules">Read the rules</a>
+    </div>
+  </div>
+</header>
+
+<div class="facts" aria-label="At a glance">
+  <ul>
+    <li><b>2</b><span>players</span></li>
+    <li><b>30 min</b><span>once you know it</span></li>
+    <li><b>12+</b><span>suggested age</span></li>
+    <li><b>108</b><span>cards from two tarot decks</span></li>
+  </ul>
+</div>
+
+<section class="dark" id="learn">
+  <div class="wrap">
+    <h2>Learn it in 3 minutes</h2>
+    <div class="videos">
+      <figure>
+        <video controls preload="none" playsinline poster="media/learn-poster.jpg">
+          <source src="media/learn-to-play.mp4" type="video/mp4">
+        </video>
+        <figcaption>How to play, narrated, with a real game that ends in a comeback.</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline poster="media/teaser-poster.jpg">
+          <source src="media/teaser.mp4" type="video/mp4">
+        </video>
+        <figcaption>The 30-second version.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What makes it different</h2>
+    <div class="grid4">
+      <div class="card"><h3>Every card has two lives</h3><p>A 7 can finish your Run or steal from your opponent. A King can crown a Set or score 4 points on its own. Every turn is a real choice.</p></div>
+      <div class="card"><h3>Your melds keep growing</h3><p>Constructs stay on the table. Add to them on later turns and score the difference, so a small Run can become the game's biggest play.</p></div>
+      <div class="card"><h3>The suits do something</h3><p>A True Pair or Run triggers its suit: Wands give another action, Cups +3, Swords steal a card, Pentacles take 2 points. Aces block attacks.</p></div>
+      <div class="card"><h3>Every draw is a decision</h3><p>Draw from a face-up market of 3, the top of the discard pile or the deck. You can see what your opponent might want, too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--paper)">
+  <div class="wrap split">
+    <div>
+      <h2>How a turn works</h2>
+      <ol class="steps">
+        <li><b>Do one thing:</b> play a Construct (a Pair, Set or Run), add on to one of yours, play a 6, 7 or 9 for its power, play a court card as a Sigil, or cycle cards.</li>
+        <li><b>Draw 2</b>, one at a time, from the market, the top discard or the draw pile.</li>
+        <li><b>Discard down to 8</b> if you hold more.</li>
+      </ol>
+      <p>The first player to reach 80 points triggers the end; the other player gets one last turn.</p>
+      <p><a class="btn gold" href="../">Try it against the app</a></p>
+    </div>
+    <img src="media/arcana-table.jpg" alt="A game in progress from above: both players' Constructs, the draw pile, the discard pile and the 3-card market" loading="lazy" width="897" height="1000">
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap rules">
+    <h2>The rules</h2>
+    <p>Rules v1.3. A strategy card game for 2 players, played with the minor arcana of two tarot decks. Build Pairs, Sets and Runs and add to them as the game goes on, use your cards' powers, and be first to 80 points.</p>
+
+    <h3>What you need and setup</h3>
+    <p>Take two tarot decks. Remove the 22 Major Arcana from each, and 4 of the 8 Pages, keeping one Page per suit. That leaves 108 cards.</p>
+    <ul>
+      <li><b>Suits:</b> Wands, Cups, Swords, Pentacles.</li>
+      <li><b>Ranks, low to high:</b> Ace (1), 2–10, Knight (11), Queen (12), King (13). Knights, Queens and Kings are <b>court cards</b>.</li>
+      <li><b>Pages are jokers:</b> no rank, no suit, and not court cards.</li>
+      <li><b>Every card appears twice,</b> for example two 7 of Cups.</li>
+    </ul>
+    <p><b>Setup:</b> shuffle all 108 cards into one face-down draw pile. Deal 9 cards to each player. Each player keeps 7 and discards the other 2 face up, starting the discard pile. Then turn the top 3 cards of the draw pile face up beside it: this is <b>the market</b>. Pick who goes first. Keep score on paper.</p>
+
+    <h3>Your turn</h3>
+    <p>Do exactly one thing, then draw 2.</p>
+    <ol>
+      <li><b>Choose one:</b>
+        <ul>
+          <li><b>Construct:</b> play a Pair, Set or Run from your hand and score it. It stays on the table in front of you.</li>
+          <li><b>Add on:</b> add 1 or 2 cards from your hand to one of your own Constructs on the table, and score the difference.</li>
+          <li><b>Action:</b> play a 6, 7 or 9 for its effect.</li>
+          <li><b>Sigil:</b> play a Knight, Queen or King for its effect.</li>
+          <li><b>Cycle:</b> discard 1 or 2 cards and draw that many. No points. Cycling 0 cards is a pass.</li>
+        </ul>
+      </li>
+      <li><b>Draw 2 cards,</b> one at a time. Take each from the market, the top card of the discard pile, or the draw pile. When you take from the market, refill it from the draw pile right away.</li>
+      <li><b>Hand limit 8:</b> if you hold more than 8 cards, discard down to 8.</li>
+    </ol>
+    <p>A card does one job each time it's played: part of a Construct, an Action or a Sigil. Aces, 6s, 7s, 9s and court cards can all go into Constructs instead. The discard pile is face up, and anyone may look through it, but in the draw step you may only take its top card. Card powers that draw (the 6, the 7 and the Queen) always draw from the draw pile, never the market.</p>
+
+    <h3>Constructs and scoring</h3>
+    <p>Constructs score by their shape, not by the ranks in them. The rarer the shape, the more it's worth.</p>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">Construct</th><th scope="col">What it is</th><th scope="col">Points</th></tr></thead>
+      <tbody>
+        <tr><td>Pair</td><td>2 of a rank, different suits</td><td class="num">1</td></tr>
+        <tr><td>True Pair</td><td>2 identical cards</td><td class="num">5 + suit bonus</td></tr>
+        <tr><td>Set of 3</td><td>3 of a rank</td><td class="num">7</td></tr>
+        <tr><td>Run of 3</td><td>3 in a row, one suit</td><td class="num">8 + suit bonus</td></tr>
+        <tr><td>Run of 4</td><td>4 in a row, one suit</td><td class="num">13 + suit bonus</td></tr>
+        <tr><td>Set of 4</td><td>4 of a rank</td><td class="num">16</td></tr>
+        <tr><td>Run of 5 or more</td><td>5+ in a row, one suit</td><td class="num">18, +5 per card past 5, + suit bonus</td></tr>
+        <tr><td>Set of 4, all four suits</td><td>one of each suit</td><td class="num">20</td></tr>
+        <tr><td>Set of 5 or more</td><td>5+ of a rank</td><td class="num">20</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Court bonus:</b> +1 for each Knight, Queen or King in the Construct.</li>
+      <li><b>Runs:</b> the Ace is low (A-2-3) or high (Q-K-A), never both. Runs don't wrap: K-A-2 is not a run.</li>
+      <li><b>Suit bonuses</b> come only from True Pairs and Runs that use no Pages.</li>
+    </ul>
+    <p><b>Example:</b> 5-6-7 of Cups is a Run of 3: 8 points, plus the Cups bonus of +3, for 11.</p>
+
+    <h3>Adding on</h3>
+    <p>Your Constructs stay on the table in front of you for the rest of the game. On a later turn, instead of anything else, you may <b>add on</b>: put 1 or 2 cards from your hand onto one of your own Constructs.</p>
+    <ul>
+      <li><b>Only your own.</b> You can never add to your opponent's Constructs.</li>
+      <li><b>Score the difference</b> between what the Construct is worth now and what it was worth before. A Construct that grows over several turns ends up worth the same as if you had played it all at once.</li>
+      <li><b>It must stay a legal shape and score more.</b> A Set takes more cards of its rank. A Run takes the next card in its suit at either end. A Pair or True Pair can grow into a Set.</li>
+      <li><b>Court bonus and Pages count as usual.</b> An added court card gives +1. An added Page costs 2.</li>
+      <li><b>No suit bonus</b> for adding on. The bonus only fires when a Construct is first played.</li>
+      <li><b>Page-only plays can't be added to.</b></li>
+    </ul>
+    <p><b>Examples:</b> you have a Set of 3 Sevens (7 points) on the table. Add a fourth Seven and it becomes a Set of 4 (16): you score 9. Add 8 of Cups to your 5-6-7 of Cups and the Run of 3 (8) becomes a Run of 4 (13): you score 5.</p>
+
+    <h3>Pages</h3>
+    <p>A Page is a joker: it stands in for any card in a Set or Run of 3 or more.</p>
+    <ul>
+      <li><b>Where it goes:</b> in a Set, or anywhere in a Run, filling a gap or extending either end.</li>
+      <li><b>Cost:</b> −2 points for each Page used.</li>
+      <li><b>No suit bonus</b> on a Construct that uses a Page.</li>
+      <li><b>No Page Pairs:</b> a Page can't make a Pair or True Pair.</li>
+    </ul>
+    <p><b>Page-only plays:</b> 2 Pages score 6 · 3 Pages score 10 and you draw 3 · all 4 Pages score 20.</p>
+
+    <h3>Suit bonuses</h3>
+    <p>A True Pair or Run with no Pages triggers its suit's bonus right after you score it.</p>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">Suit</th><th scope="col">Bonus</th></tr></thead>
+      <tbody>
+        <tr><td>Wands</td><td>Take one more action now. You don't draw for it. A bonus action can't earn another.</td></tr>
+        <tr><td>Cups</td><td>+3 points</td></tr>
+        <tr><td>Swords</td><td>Steal 1 random card from your opponent. They can block it with an Ace.</td></tr>
+        <tr><td>Pentacles</td><td>Take 2 points from your opponent. They can block it with an Ace.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Action cards and Aces</h3>
+    <p>Play one Action card, resolve it, then discard it.</p>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">Card</th><th scope="col">Effect</th></tr></thead>
+      <tbody>
+        <tr><td>6 — Draw</td><td>Draw 3 cards.</td></tr>
+        <tr><td>7 — Steal</td><td>Look at your opponent's hand and take 1 card of your choice. Then you (the player of the 7) draw 1 from the draw pile. An Ace blocks it.</td></tr>
+        <tr><td>9 — Salvage</td><td>Take any 1 card from the discard pile. It can't be blocked.</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Aces block attacks.</b> When your opponent plays a 7, or triggers a Swords or Pentacles bonus, you may discard an Ace to cancel it. A blocked 7 is still used up, and its player doesn't draw.</p>
+
+    <h3>Sigils</h3>
+    <p>Play one court card alone for its power, then discard it. Sigils can't be blocked.</p>
+    <div class="tbl"><table>
+      <thead><tr><th scope="col">Sigil</th><th scope="col">Power</th></tr></thead>
+      <tbody>
+        <tr><td>Knight</td><td>+2 points</td></tr>
+        <tr><td>Queen</td><td>+1 point. Then look at the top 3 cards of the draw pile, keep 2 and put the third on the bottom.</td></tr>
+        <tr><td>King</td><td>+4 points</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Ending the game</h3>
+    <p>The first player to reach <b>80 points</b> triggers the end.</p>
+    <ul>
+      <li><b>Finish the round:</b> if the first player reaches 80, the second player gets one last turn. Highest score wins.</li>
+      <li><b>Ties:</b> fewer cards in hand wins. Still tied, it's a shared win.</li>
+      <li><b>Empty draw pile:</b> shuffle the discard pile to make a new draw pile, once per game. If it runs out again, the game ends after that round.</li>
+    </ul>
+    <p>A game runs about 13 turns each. For a quicker game, play to 60.</p>
+  </div>
+</section>
+
+<section class="dark" id="publishers">
+  <div class="wrap split">
+    <div>
+      <h2>For publishers</h2>
+      <p>Arcana is available for licensing. It's 108 cards and a score pad: no board, no tokens. It plays today with two standard tarot decks or in the browser app, which has Easy, Normal and Expert AI opponents.</p>
+      <div class="stats">
+        <div class="stat"><b>34,000</b><span>simulated games across 6 playtest scenarios</span></div>
+        <div class="stat"><b>50%</b><span>first-player wins: no seat advantage</span></div>
+        <div class="stat"><b>3 in 10</b><span>games won by the player behind at halftime</span></div>
+        <div class="stat"><b>68%</b><span>of new players want a rematch by game 3*</span></div>
+      </div>
+      <p class="note">*Estimate from a simulated-player model; live playtests are under way. Balance figures come from bot self-play with the v1.3 rules.</p>
+      <p>Designer: Evan Feist · <a href="mailto:evanfeist@gmail.com">evanfeist@gmail.com</a> · <a href="https://evanfeist.com">evanfeist.com</a></p>
+    </div>
+    <img src="media/arcana-box.jpg" alt="A concept tuck box for Arcana with cards spread beside it" loading="lazy" width="1600" height="1040">
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 6px">Arcana (working title) © 2026 Evan Feist. <a href="../">Play now</a> · <a href="#rules">Rules</a> · <a href="mailto:evanfeist@gmail.com">Contact</a></p>
+    <p style="margin:0">Card art from the 1909 tarot illustrated by Pamela Colman Smith, which is in the public domain in the United States. Box image is a concept mockup.</p>
+  </div>
+</footer>
+</body>
+</html>
