@@ -121,3 +121,10 @@ Play one court card alone for its power, then discard it. Sigils can't be blocke
 - Rules v1.3: https://claude.ai/artifact/DtzoqWhzqs9gr5wkvVmN3C
 - Playtest report: https://claude.ai/artifact/LocYCXjzyoS4ekmqaacJRx
 - Cheat sheet and score pad: https://claude.ai/artifact/VcUW8kuUbsCGHw9h9xPNi4
+- Simulated playtest report (Dec 2026): https://claude.ai/artifact/832HSYJddniViK2uhk5g8a
+- Playtest kit for real players: https://claude.ai/artifact/JH2CE8KUDPiqfPozHc1SQj
+- Sell sheet (Letter): https://claude.ai/artifact/Pv8ADpzYL3mkdydKtt1w3V
+
+## Launch materials
+- `about/` is the public landing page (rules, videos, mockups, publisher info). It is separate from the app: editing it needs no `CACHE_NAME` bump. Keep its rules section in step with the rulebook.
+- "Arcana" is a working title (the name is taken by a 2009 card game). Evan has not picked a new one yet.
